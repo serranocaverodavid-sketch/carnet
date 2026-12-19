@@ -22,6 +22,7 @@ function normaliza() {
   S.exam = S.exam || sumar(S.start, 30);
   S.ocultar = !!S.ocultar;
   S.ap = S.ap || 0;
+  S.apB = S.apB || 0;
   S.scat = S.scat || 'todas';
   S.tvista = S.tvista || 'resumen';
   S.hecho = S.hecho || {};
@@ -169,7 +170,7 @@ function vPlan() {
         <div><span class="tema">Día ${sel} · ${larga(sumar(S.start, sel - 1))}${sel === d ? ' · hoy' : ''}</span><h2>${esc(P.t)}</h2></div>
         <span class="tag ${completo ? '' : 'pend'}">${completo ? '✓ Completado' : nh + ' de ' + P.tareas.length + ' misiones'}</span>
       </div>
-      <ul class="tareas">${P.tareas.map((t, i) => { const h = hechoT(sel, i); return `<li class="${h ? 'ok' : ''}"><button class="tick" data-tick="${sel}:${i}" aria-pressed="${h}" aria-label="${h ? 'Desmarcar' : 'Marcar como hecha'}: ${esc(t.txt)}">${ico('<path d="M5 12.5l4.5 4.5L19 7.5"/>')}</button><span class="txt">${esc(t.txt)}</span><button class="btn sec ir" data-tarea="${sel}:${i}">${ico(ICO[t.go] || ICO.test)}Ir</button></li>`; }).join('')}</ul>
+      <ul class="tareas">${P.tareas.map((t, i) => { const h = hechoT(sel, i); return `<li class="${h ? 'ok' : ''}"><button class="tick" data-tick="${sel}:${i}" aria-pressed="${h}" aria-label="${h ? 'Desmarcar' : 'Marcar como hecha'}: ${esc(t.txt)}">${ico('<path d="M5 12.5l4.5 4.5L19 7.5"/>')}</button><span class="txt">${esc(t.txt)}</span><button class="btn sec ir" data-tarea="${sel}:${i}">${ico(ICO[t.go] || ICO.test)}${t.url ? 'Abrir' : 'Ir'}</button></li>`; }).join('')}</ul>
       <div class="qnav">
         <button class="btn sec" data-ver="${sel - 1}" ${sel === 1 ? 'disabled' : ''}>← Día ${Math.max(1, sel - 1)}</button>
         <button class="btn ${completo ? 'sec' : ''}" data-diatodo="${sel}">${completo ? 'Desmarcar el día' : 'Marcar todo el día'}</button>
@@ -194,10 +195,10 @@ function vPlan() {
 
 const selLic = () => `<div class="selector" role="group" aria-label="Elige el permiso"><button data-lic="B" aria-pressed="${S.lic === 'B'}"><b>B</b><span>Examen común</span></button><button data-lic="A1" aria-pressed="${S.lic === 'A1'}"><b>A1</b><span>Moto</span></button></div>`;
 function vTemario() {
-  const l = S.lic, libro = l === 'A1' && S.tvista === 'libro';
+  const l = S.lic, libro = S.tvista === 'libro';
   return `
-  <div class="cab"><div><h1>Temario ${l === 'B' ? 'del B' : 'del A1'}</h1><p>${l === 'B' ? 'Lo que entra en el examen común, que vale para el coche y para la moto.' : 'Lo específico de moto que entra en el examen del A1, con los apuntes completos de tu libro.'}</p><div class="cab-acc">${selLic()}</div></div>${l === 'B' ? postes('S-3', 'Información turística') : postes('R-405', 'Información turística')}</div>
-  ${l === 'A1' ? `<div class="chips" role="group" aria-label="Qué quieres ver"><button data-tvista="resumen" aria-pressed="${!libro}">Resumen para memorizar <span>${D.temas.A1.length} temas</span></button><button data-tvista="libro" aria-pressed="${libro}">Apuntes del libro <span>${LB.length} temas</span></button></div>` : ''}
+  <div class="cab"><div><h1>Temario ${l === 'B' ? 'del B' : 'del A1'}</h1><p>${l === 'B' ? 'Lo que entra en el examen común, que vale para el coche y para la moto, con los apuntes completos de tu libro.' : 'Lo específico de moto que entra en el examen del A1, con los apuntes completos de tu libro.'}</p><div class="cab-acc">${selLic()}</div></div>${l === 'B' ? postes('S-3', 'Información turística') : postes('R-405', 'Información turística')}</div>
+  <div class="chips" role="group" aria-label="Qué quieres ver"><button data-tvista="resumen" aria-pressed="${!libro}">Resumen para memorizar <span>${D.temas[l].length} temas</span></button><button data-tvista="libro" aria-pressed="${libro}">Apuntes del libro <span>${LBS[l].length} temas</span></button></div>
   ${libro ? cuerpoLibro() : cuerpoResumen()}`;
 }
 function cuerpoResumen() {
@@ -216,7 +217,7 @@ function cuerpoResumen() {
         <button class="btn" data-empezar="tema" data-t="${i}" ${n ? '' : 'disabled'}>Practicar este tema (${n})</button>
         <button class="btn sec" data-tema="${i + 1}" ${i === ts.length - 1 ? 'disabled' : ''}>Siguiente →</button>
       </div>
-      <p class="nota">${l === 'A1' ? 'Resumen para memorizar. Si quieres la teoría completa, abre <button class="enlace" data-tvista="libro">Apuntes del libro</button>.' : 'Resumen para memorizar. Cuando esté el libro del B, sus apuntes aparecerán aquí también.'}</p>
+      <p class="nota">Resumen para memorizar. Si quieres la teoría completa, abre <button class="enlace" data-tvista="libro">Apuntes del libro</button>.</p>
     </article>
   </div>`;
 }
@@ -359,23 +360,25 @@ function vSenales() {
   <p class="nota">Dibujos simplificados de las señales para estudiar; en el examen pueden salir con otro estilo.</p>`;
 }
 
-const LB = window.LIBRO || [];
+const LBS = { B: window.LIBRO_B || [], A1: window.LIBRO || [] };
+const kAp = () => S.lic === 'B' ? 'apB' : 'ap';
 const marca = (txt, b) => { if (!b) return esc(txt); const re = new RegExp('(' + b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'); return esc(txt).replace(re, '<mark>$1</mark>'); };
 const sinTilde = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function resultados(b) {
   const nb = sinTilde(b.trim());
   if (nb.length < 3) return '';
-  const g = LB.map((t, k) => ({ t, k, p: t.p.filter(x => sinTilde(x).includes(nb)) })).filter(o => o.p.length);
+  const g = LBS[S.lic].map((t, k) => ({ t, k, p: t.p.filter(x => sinTilde(x).includes(nb)) })).filter(o => o.p.length);
   const total = g.reduce((a, o) => a + o.p.length, 0);
   // resaltar respetando tildes: se marca el texto buscado tal cual si aparece
   return `<p aria-live="polite" style="color:var(--soft)">${total ? total + (total === 1 ? ' resultado' : ' resultados') + ' para «' + esc(b.trim()) + '»' : 'No hay nada en los apuntes con «' + esc(b.trim()) + '».'}</p>` +
     g.map(o => `<div class="grupo"><h3>Tema ${o.t.n}: ${esc(o.t.t)} <button class="btn sec" data-ap="${o.k}" style="min-height:36px;padding:4px 12px;font-size:14px;vertical-align:middle;margin-left:6px">Abrir tema</button></h3><ul class="puntos">${o.p.map(x => `<li>${marca(x, b.trim())}</li>`).join('')}</ul></div>`).join('');
 }
 function cuerpoLibro() {
+  const LB = LBS[S.lic];
   if (!LB.length) return '<p class="vacio">No se han cargado los apuntes.</p>';
-  const i = Math.min(S.ap, LB.length - 1), t = LB[i];
+  const i = Math.min(S[kAp()], LB.length - 1), t = LB[i];
   return `
-  <div class="buscar"><label for="q-ap">Buscar en los apuntes del libro</label><input id="q-ap" type="search" placeholder="Por ejemplo: tasa, ITV, glorieta, casco…" autocomplete="off"></div>
+  <div class="buscar"><label for="q-ap">Buscar en los apuntes del libro</label><input id="q-ap" type="search" placeholder="Por ejemplo: ${S.lic === 'B' ? 'tasa, ITV, glorieta, niebla…' : 'tasa, ITV, glorieta, casco…'}" autocomplete="off"></div>
   <div id="res-ap"></div>
   <div class="temario" id="temas-ap">
     <nav class="indice" aria-label="Temas del libro">${LB.map((x, k) => `<button data-ap="${k}" aria-current="${k === i}"><b>${x.n}</b><span>${esc(x.t)}</span></button>`).join('')}</nav>
@@ -387,7 +390,7 @@ function cuerpoLibro() {
         <button class="btn sec" data-ap="${i - 1}" ${i === 0 ? 'disabled' : ''}>← Anterior</button>
         <button class="btn sec" data-ap="${i + 1}" ${i === LB.length - 1 ? 'disabled' : ''}>Siguiente →</button>
       </div>
-      <p class="nota">Resumido del vídeo del libro «Manual CAR Permiso A1, A2 y A». Algunas páginas no salían en el vídeo; si echas algo en falta, búscalo en el libro.</p>
+      <p class="nota">Resumido del vídeo del libro «${S.lic === 'B' ? 'Manual abreviado Permiso B' : 'Manual CAR Permiso A1, A2 y A'}». ${S.lic === 'B' ? 'Algún trozo de página lo tapaban los dedos' : 'Algunas páginas no salían en el vídeo'}; si echas algo en falta, búscalo en el libro.</p>
     </article>
   </div>`;
 }
@@ -449,17 +452,18 @@ document.addEventListener('click', e => {
   if (ds.tvista) { S.tvista = ds.tvista; save(); render(); return; }
   if (ds.tarea) {
     const [d, i] = ds.tarea.split(':').map(Number), t = D.plan[d - 1].tareas[i];
+    if (t.url) { window.open(t.url, '_blank', 'noopener'); return; }
     if (t.lic) S.lic = t.lic;
     if (t.tema !== undefined) S.tema[t.lic] = t.tema;
-    if (t.ap !== undefined) S.ap = t.ap;
+    if (t.ap !== undefined) S[kAp()] = t.ap;
     let go = t.go;
-    if (go === 'apuntes') { S.lic = 'A1'; S.tvista = 'libro'; go = 'temario'; }
+    if (go === 'apuntes') { S.tvista = 'libro'; go = 'temario'; }
     else if (go === 'temario') S.tvista = 'resumen';
     save();
     if (t.go === 'test' && t.modo) { T = null; empezar(t.modo, t.tema); return; }
     T = null; location.hash = go; render(); return;
   }
-  if (ds.ap !== undefined && !b.disabled) { S.ap = +ds.ap; S.lic = 'A1'; S.tvista = 'libro'; save(); if (location.hash !== '#temario') location.hash = 'temario'; else render(); const a = $('#temas-ap'); if (a) a.scrollIntoView(); return; }
+  if (ds.ap !== undefined && !b.disabled) { S[kAp()] = +ds.ap; S.tvista = 'libro'; save(); if (location.hash !== '#temario') location.hash = 'temario'; else render(); const a = $('#temas-ap'); if (a) a.scrollIntoView(); return; }
   if (ds.tema !== undefined && !b.disabled) { S.tema[S.lic] = +ds.tema; save(); render(); window.scrollTo(0, 0); return; }
   if (ds.empezar) { const sel = $('#sel-tema'); empezar(ds.empezar, ds.t !== undefined ? ds.t : sel ? sel.value : S.tema[S.lic]); return; }
   if (ds.op !== undefined) { responder(+ds.op); return; }

@@ -26,7 +26,7 @@ B: [
     'En ciudad: 50 km/h en vías con dos o más carriles por sentido, 30 km/h con un solo carril por sentido y 20 km/h en plataforma única (calzada y acera al mismo nivel).',
     'Velocidad mínima: no circular por debajo de la mitad de la máxima de la vía sin motivo (60 km/h en autopista).',
     'Turismo con remolque: 90 km/h en autopista y autovía y 80 km/h en el resto de vías interurbanas.',
-    'Distancia de detención = distancia de reacción + distancia de frenado. El tiempo de reacción ronda 1 segundo.',
+    'Distancia de detención = distancia de reacción + distancia de frenado. El tiempo de reacción normal es de unos 0,75 segundos.',
     'Si duplicas la velocidad, la distancia de frenado se multiplica aproximadamente por cuatro.',
     'Distancia de seguridad: al menos 2 segundos con el de delante; con lluvia, el doble.',
     'Superar el límite en más de 60 km/h en vía urbana o en más de 80 km/h en vía interurbana es delito.'
@@ -434,6 +434,115 @@ B: [
  ["acc", "La valoración de un herido se centra en comprobar...", ["La consciencia, la respiración y la circulación sanguínea", "Circulación, fracturas y quemaduras", "Respiración y fracturas"], 0, "Respuesta del test del libro (tema 10: Comportamiento en caso de accidente). Lo tienes explicado en Apuntes."],
  ["acc", "Secuencia en una RCP a un adulto:", ["30 compresiones seguidas de 2 ventilaciones", "15 y 2", "2 y 30"], 0, "Respuesta del test del libro (tema 10: Comportamiento en caso de accidente). Lo tienes explicado en Apuntes."],
  ["acc", "¿Qué hay que tener en cuenta al mover a un herido?", ["Nunca se debe mover a un herido cuando solo haya un auxiliador", "Nunca moverlo como bloque rígido", "Siempre hay que moverlos"], 0, "Respuesta del test del libro (tema 10: Comportamiento en caso de accidente). Lo tienes explicado en Apuntes."]
+ // --- Preguntas propias a partir del libro del B ---
+ ["vel", "¿A qué velocidad máxima puede ir un turismo con remolque por una autopista?", ["90 km/h", "100 km/h", "120 km/h"], 0, "Cualquier automóvil con remolque: 90 km/h en autopista y autovía y 80 km/h en carretera convencional."],
+ ["vel", "Una furgoneta circula por una carretera convencional. Su velocidad máxima es...", ["90 km/h", "80 km/h", "70 km/h"], 1, "Camiones y furgonetas: 90 en autopista y autovía y 80 en convencional."],
+ ["vel", "En una vía sin pavimentar, la velocidad máxima es...", ["30 km/h", "50 km/h", "40 km/h"], 0, "En las vías sin pavimentar el límite es 30 km/h."],
+ ["vel", "Circulas por una travesía sin señales de velocidad. El máximo es...", ["30 km/h", "90 km/h", "50 km/h"], 2, "En las travesías el límite general es 50 km/h."],
+ ["vel", "Una autovía pasa por dentro de un poblado y no hay señal de velocidad. El máximo es...", ["80 km/h", "50 km/h", "120 km/h"], 0, "Autopista o autovía dentro de poblado: 80 km/h. Con señales puede ser más, hasta 120."],
+ ["vel", "La calle tiene un carril normal y un carril bus en tu sentido. ¿Cuál es el límite?", ["50 km/h, porque hay dos carriles", "30 km/h, porque el carril bus no cuenta", "20 km/h"], 1, "Los carriles reservados no cuentan. Queda un solo carril en tu sentido: 30 km/h."],
+ ["vel", "La velocidad mínima de un turismo en una carretera convencional con límite de 90 es...", ["45 km/h", "60 km/h", "30 km/h"], 0, "Es la mitad de la velocidad genérica: la mitad de 90 son 45."],
+ ["vel", "Vas por un túnel y no quieres adelantar. La distancia con el de delante debe ser como mínimo de...", ["50 metros", "100 metros o 4 segundos", "2 segundos"], 1, "En túneles, si no vas a adelantar: 100 m o 4 segundos."],
+ ["vel", "Con hielo en la calzada, la distancia de frenado puede llegar a ser...", ["El doble", "Tres veces mayor", "Hasta 10 veces mayor"], 2, "Con lluvia puede duplicarse y con hielo puede multiplicarse por 10."],
+ ["vel", "No respetar la distancia de seguridad puede suponer perder...", ["4 puntos", "2 puntos", "Ningún punto"], 0, "No mantener la distancia de seguridad son 4 puntos."],
+ ["vel", "Cuanto más rápido conduces, tu campo visual...", ["Es más amplio", "No cambia", "Se reduce (efecto túnel)"], 2, "A más velocidad ves menos a los lados. Se llama efecto túnel."],
+ ["vel", "Tu coche no llega a la velocidad mínima y te pueden alcanzar por detrás. Debes...", ["Encender las luces de emergencia", "Encender la antiniebla trasera", "Tocar el claxon seguido"], 0, "Se avisa del peligro con las luces de emergencia."],
+ ["perm", "Pasan 2 años y un conductor novel no comete infracciones con puntos. Su saldo pasa a ser de...", ["14 puntos", "12 puntos", "10 puntos"], 1, "De 8 se pasa a 12. Después puede subir a 14 y a 15."],
+ ["perm", "Saltarte una señal de STOP puede suponer perder...", ["3 puntos", "6 puntos", "4 puntos"], 2, "STOP, ceda el paso, semáforo en rojo y prioridad de paso: 4 puntos."],
+ ["perm", "Conducir con auriculares puestos conectados al móvil supone perder...", ["3 puntos", "6 puntos", "Ningún punto"], 0, "Los auriculares son 3 puntos. El móvil sujeto con la mano son 6."],
+ ["perm", "Circular con un inhibidor de radar supone perder...", ["3 puntos", "6 puntos", "4 puntos"], 1, "Inhibidor: 6 puntos. Detector de radar: 3. El avisador por posición está permitido."],
+ ["perm", "Hacer un cambio de sentido donde está prohibido puede suponer perder...", ["3 puntos", "4 puntos", "6 puntos"], 0, "El cambio de sentido antirreglamentario son 3 puntos."],
+ ["perm", "Arrojar a la vía un objeto que puede provocar un incendio supone perder...", ["2 puntos", "4 puntos", "6 puntos"], 2, "Arrojar objetos que puedan causar un incendio o un accidente son 6 puntos."],
+ ["perm", "Cambias de domicilio. ¿En cuánto tiempo tienes que comunicarlo a Tráfico?", ["10 días", "15 días", "30 días"], 1, "Los cambios de datos del permiso se comunican en 15 días."],
+ ["perm", "Con el permiso B, un conjunto de coche y remolque de más de 750 kg puede pesar como máximo...", ["3.500 kg de MMA", "4.250 kg de MMA", "5.000 kg de MMA"], 0, "Sin más autorizaciones, 3.500 kg. Con la autorización B96 se llega a 4.250 kg."],
+ ["perm", "Si pierdes todos los puntos por primera vez y no eres profesional, ¿cuánto tienes que esperar para recuperar el permiso?", ["3 meses", "6 meses", "1 año"], 1, "Son 6 meses, o 3 para profesionales. Además hay que hacer un curso y aprobar un examen."],
+ ["perm", "¿Quién responde de que un niño vaya sin su sillita en un coche particular?", ["El conductor", "El niño", "El dueño del coche, siempre"], 0, "El conductor es el responsable de que los menores lleven su retención."],
+ ["veh", "Una furgoneta de 3.000 kg de MMA tiene 4 años. ¿Cada cuánto pasa la ITV?", ["Cada año", "Cada 2 años", "Cada 6 meses"], 1, "Mercancías hasta 3.500 kg: exento 2 años, cada 2 hasta los 6, cada año hasta los 10 y luego cada 6 meses."],
+ ["veh", "La ITV sale desfavorable por un defecto grave. ¿Puedes circular?", ["Solo hasta el taller y de vuelta a la ITV", "Sí, con normalidad durante 2 meses", "No, solo en grúa"], 0, "Con resultado desfavorable solo se puede ir al taller y volver. En grúa se va si es negativa."],
+ ["veh", "La ITV sale negativa. ¿Cómo sale el coche de la estación?", ["Conduciendo despacio", "Conduciendo solo de día", "En una grúa"], 2, "Negativa significa defecto muy grave: el vehículo no puede circular por sus medios."],
+ ["veh", "El seguro obligatorio NO cubre...", ["Los daños al coche contrario", "Las lesiones de tu pasajero", "Las lesiones del conductor culpable"], 2, "Cubre a terceros. No cubre las lesiones del conductor que causa el accidente ni su propio coche."],
+ ["veh", "Compras un coche de segunda mano. Para pedir la renovación del permiso de circulación tienes...", ["30 días", "10 días", "15 días"], 0, "El comprador tiene 30 días. El vendedor notifica la venta en 10."],
+ ["veh", "¿Dónde se puede rellenar el parte amistoso?", ["En el arcén", "En un lugar seguro fuera de la vía", "En la calzada, si hay poco tráfico"], 1, "Nunca en la calzada ni en el arcén, por el peligro de atropello."],
+ ["veh", "El volante vibra al llegar a cierta velocidad. Lo más probable es que...", ["Las ruedas estén desequilibradas", "Falte aceite", "Haya aire en los frenos"], 0, "La vibración a una velocidad determinada es síntoma de ruedas sin equilibrar."],
+ ["veh", "El pedal del freno está blando y esponjoso. Puede ser porque...", ["Las pastillas son nuevas", "Hay aire en el circuito", "Los neumáticos tienen mucha presión"], 1, "El aire se comprime y por eso el pedal se nota esponjoso."],
+ ["veh", "El nivel de aceite se comprueba con el motor...", ["Caliente y en marcha", "Frío y en marcha", "Parado, frío y en terreno llano"], 2, "En llano, parado y frío, el nivel debe quedar entre el mínimo y el máximo."],
+ ["veh", "Un neumático con menos presión de la recomendada se gasta más...", ["Por los bordes", "Por el centro", "Igual por todas partes"], 0, "Con poca presión apoya por los bordes. Con demasiada, se gasta por el centro."],
+ ["veh", "Con la rueda de repuesto de uso temporal (galleta) se recomienda no pasar de...", ["100 km/h", "80 km/h", "50 km/h"], 1, "Máximo 80 km/h, y solo para llegar al taller."],
+ ["veh", "Solo vas a cambiar dos neumáticos. Es más seguro poner los nuevos...", ["Delante", "Uno delante y otro detrás", "En el eje trasero"], 2, "Con más agarre detrás, el coche es más estable."],
+ ["veh", "Del tubo de escape sale humo negro. Puede ser por...", ["El filtro de aire sucio", "El vapor de agua", "La falta de líquido de frenos"], 0, "Filtro de aire sucio: humo negro y más consumo."],
+ ["veh", "Vas a estar parado más de 60 segundos. Para gastar menos conviene...", ["Dejar el motor al ralentí", "Acelerar un poco", "Apagar el motor"], 2, "En paradas de más de un minuto se ahorra apagando el motor."],
+ ["veh", "¿Cuál de estos objetos es obligatorio en un turismo?", ["El botiquín", "El chaleco reflectante", "El extintor"], 1, "Es obligatorio el chaleco, la señal V-16 y la rueda de repuesto o un sistema alternativo."],
+ ["veh", "La carga divisible de un turismo puede sobresalir por detrás hasta...", ["El 10 % de la longitud del coche", "1 metro", "El 25 % de la longitud del coche"], 0, "10 % si es divisible y 15 % si es indivisible."],
+ ["veh", "Llevas una carga que sobresale por detrás del coche. De día se señaliza con...", ["Un pañuelo rojo", "El panel V-20", "La señal V-16"], 1, "Se usa el panel V-20, de rayas rojas y blancas. De noche, además, una luz roja."],
+ ["veh", "La altura máxima de un turismo con su carga es de...", ["4 metros", "3 metros", "4,50 metros"], 0, "La altura máxima general es 4 m, y la anchura máxima 2,55 m."],
+ ["luz", "Circulas de noche, fuera de poblado, por una carretera sin iluminar, a 80 km/h y sin nadie cerca. Debes llevar...", ["La luz de cruce", "La luz de carretera (largas)", "Solo la de posición"], 1, "A más de 40 km/h en vía mal iluminada y sin deslumbrar a nadie: largas."],
+ ["luz", "La luz de posición sola, sin la de cruce, ¿vale para circular de noche?", ["Sí, en ciudad", "Sí, si hay farolas", "No"], 2, "La de posición acompaña a la de cruce o a la de carretera, no la sustituye."],
+ ["luz", "Circulas de día por un carril reversible. Debes llevar encendida...", ["La luz de cruce", "Ninguna luz", "La luz de emergencia"], 0, "En carriles reversibles la luz de cruce es obligatoria de día y de noche."],
+ ["luz", "Hay niebla, pero no es espesa. ¿Puedes poner la antiniebla trasera?", ["Sí, con cualquier niebla", "No", "Solo de noche"], 1, "La trasera es solo para niebla espesa, lluvia muy intensa, nevada fuerte o humo denso."],
+ ["luz", "Se te estropea la luz de carretera y sigues con la de cruce. Tienes que...", ["Reducir hasta poder parar dentro de la zona iluminada", "Encender las luces de emergencia y seguir igual", "Circular por el arcén"], 0, "Con menos luz ves menos metros, así que hay que ir más despacio."],
+ ["luz", "La luz de marcha atrás es de color...", ["Amarillo", "Rojo", "Blanco"], 2, "Es blanca y puede haber una o dos."],
+ ["luz", "La señal V-16 se coloca...", ["En la parte más alta posible del vehículo", "A 50 metros por detrás del vehículo", "Dentro del coche, en la bandeja"], 0, "Se pone arriba para que se vea bien, y no hace falta andar por la calzada."],
+ ["luz", "La luz de emergencia NO se usa para...", ["Avisar de que te has quedado parado por una avería", "Estacionar en doble fila un momento", "Señalar que no llegas a la velocidad mínima"], 1, "La luz de emergencia no te da permiso para parar donde está prohibido."],
+ ["par", "Estacionas en una cuesta hacia abajo con cambio manual. Dejas metida...", ["La primera", "La quinta", "La marcha atrás"], 2, "Cuesta abajo, marcha atrás. Cuesta arriba, primera."],
+ ["par", "¿A qué distancia mínima de la línea continua del otro lado debes dejar el coche para no estorbar gravemente?", ["3 metros", "2 metros", "1 metro"], 0, "Si quedan menos de 3 m, la parada o el estacionamiento se considera peligroso."],
+ ["par", "En una calle de sentido único puedes estacionar, si no hay señales...", ["Solo a la derecha", "A la derecha o a la izquierda", "Solo a la izquierda"], 1, "En sentido único se permite en los dos lados."],
+ ["par", "En una carretera fuera de poblado, para estacionar hay que dejar el coche...", ["En el arcén", "En la calzada, pegado a la derecha", "En el lado derecho, fuera de la calzada y del arcén"], 2, "La parte transitable del arcén también tiene que quedar libre."],
+ ["par", "Delante de un vado señalizado está prohibido...", ["Estacionar", "Circular", "Pasar andando"], 0, "No se puede estacionar delante de un vado señalizado, y una parada tampoco puede obstaculizarlo."],
+ ["par", "Dejas subir a un amigo en 1 minuto, sin bajarte del coche. Esto es...", ["Un estacionamiento", "Una parada", "Una detención"], 1, "Menos de 2 minutos y sin dejar el coche es una parada."],
+ ["par", "Te paras porque el semáforo está en rojo. Esto es...", ["Una parada", "Un estacionamiento", "Una detención"], 2, "La detención es por necesidades del tráfico, una emergencia o para cumplir una norma."],
+ ["man", "La regla para hacer cualquier maniobra es...", ["Señal, retrovisor, maniobra", "Retrovisor, señal, maniobra", "Maniobra, señal, retrovisor"], 1, "Primero observas, después avisas y al final haces la maniobra."],
+ ["man", "Tu intermitente dice una cosa y tu brazo otra. ¿Qué señal vale?", ["La del brazo", "La del intermitente", "Ninguna"], 0, "Si se contradicen, prevalece la señal hecha con el brazo."],
+ ["man", "Un autobús sale de su parada señalizada dentro de poblado. Debes...", ["Pasar antes que él acelerando", "Tocar el claxon", "Facilitarle la salida, frenando si hace falta"], 2, "En poblado hay que dejar que el autobús se incorpore."],
+ ["man", "Alguien te está adelantando. Tú NO puedes...", ["Acercarte al borde derecho", "Aumentar la velocidad", "Frenar si hay peligro"], 1, "El adelantado facilita la maniobra y no acelera."],
+ ["man", "Para avisar de que vas a adelantar dentro de poblado puedes usar...", ["Ráfagas de luz", "El claxon", "Las luces de emergencia"], 0, "El claxon para adelantar solo se usa fuera de poblado."],
+ ["man", "¿Se puede adelantar en un túnel con un solo carril para tu sentido?", ["Sí, si va muy lento", "Sí, con las largas", "No"], 2, "En túneles con un carril por sentido está prohibido."],
+ ["man", "Quieres cambiar de sentido pero estorbas a los de detrás mientras esperas. Debes...", ["Salir de la calzada por la derecha y esperar ahí", "Esperar en medio con el intermitente", "Dar marcha atrás"], 0, "No se espera en la calzada si impides el paso a otros."],
+ ["prio", "Tienes el semáforo en verde, pero hay atasco y te quedarías parado en medio del cruce. Debes...", ["Entrar, porque está en verde", "Esperar sin entrar", "Entrar y tocar el claxon"], 1, "Aunque tengas prioridad, no se entra si vas a bloquear el cruce."],
+ ["prio", "Paso estrecho sin señales: un turismo y un autobús llegan a la vez. Pasa antes...", ["El turismo", "El que vaya más rápido", "El autobús"], 2, "Tiene preferencia el que más difícil lo tiene para maniobrar."],
+ ["prio", "Un grupo de ciclistas está entrando en una glorieta. El primero ya está dentro. Debes...", ["Ceder el paso a todo el grupo", "Pasar entre ellos", "Ceder solo al primero"], 0, "Los ciclistas en grupo cuentan como uno solo cuando el primero ya ha entrado."],
+ ["prio", "Llevas a un herido en tu coche particular. Debes...", ["Circular como una ambulancia", "Avisar con el claxon y las luces de emergencia y respetar las normas", "Saltarte los semáforos con cuidado"], 1, "No eres vehículo prioritario: avisas, pero cumples las normas."],
+ ["pas", "El cinturón debe pasar por...", ["El cuello y la barriga", "La clavícula, el centro del pecho y la cadera", "Debajo del brazo"], 1, "La banda de arriba va por la clavícula y el pecho, y la de abajo por la cadera."],
+ ["pas", "¿Qué es el efecto submarino?", ["Que el cuerpo se desliza por debajo del cinturón", "Que el coche flota sobre el agua", "Que el airbag salta tarde"], 0, "Pasa con el cinturón flojo, con abrigo o con algo puesto sobre el asiento."],
+ ["pas", "¿Cuál de estos es un elemento de seguridad ACTIVA?", ["El airbag", "El cinturón", "Los neumáticos"], 2, "La seguridad activa evita el accidente. El airbag y el cinturón reducen sus consecuencias."],
+ ["pas", "La distancia recomendada entre el conductor y el volante, por el airbag, es de...", ["Entre 10 y 25 cm", "Menos de 5 cm", "Más de 60 cm"], 0, "Entre 10 y 25 cm. Y siempre con el cinturón puesto."],
+ ["pas", "En un coche, la función del ABS es...", ["Acelerar mejor", "Evitar que las ruedas se bloqueen al frenar", "Avisar del sueño"], 1, "Así puedes mover la dirección mientras frenas a fondo."],
+ ["pas", "Tienes ABS y hay que frenar de emergencia. Debes...", ["Pisar el freno a fondo hasta parar", "Pisar y soltar varias veces", "Usar solo el freno de mano"], 0, "Si el pedal tiembla, es que el ABS está funcionando."],
+ ["pas", "El ESP sirve para...", ["Aparcar solo", "Mantener la velocidad", "Mantener la trayectoria que marcas con el volante"], 2, "Es el control de estabilidad: corrige si el coche se va de la trayectoria."],
+ ["pas", "El sistema que avisa de que te sales del carril sin poner el intermitente es el...", ["LDW", "RCTA", "DDR"], 0, "LDW avisa del cambio de carril. DDR detecta la fatiga y RCTA el tráfico cruzado."],
+ ["pas", "Con la norma i-Size, los niños viajan en sentido contrario a la marcha hasta los...", ["6 meses", "15 meses", "3 años"], 1, "Como mínimo hasta los 15 meses, porque protege mejor el cuello."],
+ ["pas", "En una autopista, los retrovisores se miran cada...", ["10 a 15 segundos", "30 segundos", "1 minuto"], 0, "En ciudad o con mucho tráfico, cada 5 a 10 segundos."],
+ ["alc", "La fatiga y el sueño aparecen más...", ["A media mañana", "De madrugada", "Siempre a la misma hora"], 1, "La madrugada es la hora de más riesgo. También después de una comida fuerte."],
+ ["alc", "Entre las dos pruebas de alcohol por aire espirado tienen que pasar al menos...", ["10 minutos", "1 minuto", "1 hora"], 0, "Se hacen dos pruebas separadas por un mínimo de 10 minutos."],
+ ["alc", "La tasa de alcohol máxima para un conductor de 17 años en moto o ciclomotor es...", ["0,15 mg/l", "0,25 mg/l", "0,0"], 2, "Los conductores menores de edad no pueden llevar nada de alcohol."],
+ ["alc", "El tiempo de reacción normal de un conductor es de unos...", ["0,75 segundos", "3 segundos", "0,1 segundos"], 0, "Con fatiga, alcohol, drogas o algunos medicamentos es más largo."],
+ ["alc", "¿Un peatón implicado en un accidente está obligado a hacer la prueba de alcohol?", ["No, nunca", "Sí", "Solo si conducía antes"], 1, "Cualquier usuario de la vía implicado en un accidente tiene que hacerla."],
+ ["acc", "Tu coche tiene un accidente en un túnel y hay fuego. Al salir debes...", ["Cerrar con llave", "Dejar la llave puesta e ir en dirección contraria al fuego", "Quedarte dentro con las ventanillas cerradas"], 1, "Apaga el motor, deja la llave puesta y sal hacia la salida más próxima, lejos del fuego."],
+ ["acc", "El herido tiene un cristal clavado en el brazo. Debes...", ["Sacarlo con cuidado", "Moverlo para que salga", "Dejarlo clavado"], 2, "Si lo sacas puedes provocar una hemorragia."],
+ ["acc", "Para abrir la vía aérea de un herido inconsciente se usa...", ["La maniobra frente-mentón", "La posición antishock", "El torniquete"], 0, "Evita que la lengua tape el paso del aire."],
+ ["acc", "Con viento fuerte de lado debes...", ["Acelerar para pasar antes", "Reducir y sujetar firme el volante", "Soltar un poco el volante"], 1, "Cuidado también al salir de un túnel o al terminar de adelantar a un camión."],
+ ["acc", "Al empezar a llover, el suelo está más resbaladizo...", ["Con las primeras gotas", "Después de una hora de lluvia", "Cuando deja de llover"], 0, "Las primeras gotas se mezclan con el polvo y la grasa."],
+ ["acc", "El coche pierde el contacto con el suelo por culpa del agua. Se llama...", ["Subviraje", "Derrape", "Aquaplaning"], 2, "Pasa al ir rápido sobre agua, y más con neumáticos gastados."],
+ ["acc", "Para tomar bien una curva hay que...", ["Frenar dentro de la curva", "Frenar antes de entrar", "Acelerar al entrar"], 1, "La velocidad se ajusta antes. Dentro se gira suave y se acelera poco a poco."],
+ ["acc", "Las cadenas para la nieve se colocan al menos en...", ["Una rueda motriz de cada lado", "Las cuatro ruedas siempre", "Una sola rueda"], 0, "También valen los neumáticos especiales de nieve."],
+ ["acc", "La causa principal de los accidentes de tráfico es...", ["El estado del vehículo", "El factor humano", "El estado de la carretera"], 1, "La mayoría se debe a errores o conductas de las personas."],
+ ["aut", "¿Cuál es la velocidad máxima en un carril en sentido contrario al habitual?", ["120 km/h", "100 km/h", "80 km/h"], 2, "Máximo 80 km/h, mínimo 60 km/h y luz de cruce siempre."],
+ ["aut", "Un carril señalizado como VAO \"2+\" lo puede usar un turismo con...", ["Dos ocupantes o más, contando al conductor", "Solo el conductor", "Dos pasajeros además del conductor"], 0, "El número indica las personas que van dentro, incluido el conductor."],
+ ["aut", "En una autovía, un ciclista mayor de 14 años puede circular, si no está prohibido...", ["Por el carril derecho", "Por el arcén", "Por ningún sitio"], 1, "Solo por el arcén, nunca por la calzada."],
+ ["aut", "Ves a una persona haciendo autostop en el peaje de una autopista. Puedes recogerla...", ["Sí, si paras en el arcén", "Sí, en la zona de peaje", "No"], 2, "En autopistas y autovías no se puede recoger a nadie, ni en el peaje."],
+ ["aut", "Estás parado en un túnel por un atasco. Debes...", ["Salir del coche", "Apagar el motor y quedarte dentro", "Dar la vuelta"], 1, "Motor apagado, luces de emergencia y de posición encendidas y sin bajarse."],
+ ["aut", "En tu sentido hay 3 carriles fuera de poblado. Un camión de 12.000 kg puede usar...", ["Los dos de la derecha", "Los tres", "Solo el de la derecha"], 0, "Los vehículos pesados no pueden usar el de la izquierda del todo."],
+ ["sen", "La baliza de un paso a nivel con 3 bandas indica que faltan unos...", ["100 metros", "200 metros", "300 metros"], 1, "3 bandas son 200 m, 2 bandas 150 m y 1 banda 100 m."],
+ ["sen", "En una salida de autopista, el panel con una sola banda indica que faltan...", ["100 metros", "200 metros", "300 metros"], 0, "Cada banda son 100 metros hasta la salida."],
+ ["sen", "Un semáforo tiene un aspa roja encima de tu carril. Significa que...", ["Tienes que parar y esperar", "No puedes usar ese carril", "El carril es solo para autobuses"], 1, "El aspa roja prohíbe ocupar ese carril. La flecha verde lo permite."],
+ ["sen", "Hay una cuadrícula amarilla pintada en un cruce. Significa que...", ["Se puede parar 2 minutos", "Es zona de carga y descarga", "No puedes entrar si te puedes quedar parado dentro"], 2, "Vale aunque tengas el semáforo en verde."],
+ ["sen", "El círculo rojo con una sola barra en diagonal sobre fondo azul indica...", ["Estacionamiento prohibido, pero se puede parar", "Parada y estacionamiento prohibidos", "Entrada prohibida"], 0, "Con una barra se puede parar. Con un aspa, ni parar ni estacionar."],
+ ["sen", "En una zona residencial (de estancia y juego), la velocidad máxima es de...", ["30 km/h", "20 km/h", "10 km/h"], 2, "Además, los peatones tienen prioridad y los niños pueden jugar."],
+ ["sen", "Una señal cuadrada azul con un 80 indica...", ["Una velocidad recomendada", "Una velocidad máxima obligatoria", "Una velocidad mínima"], 0, "Las cuadradas azules informan. El límite obligatorio es el círculo rojo."],
+ ["sen", "Un agente da toques cortos y seguidos de silbato. Debes...", ["Arrancar", "Parar", "Acelerar"], 1, "Toques cortos seguidos es parar. Un toque largo es reanudar la marcha."],
+ ["sen", "Un coche de policía lleva una bandera roja desde su ventanilla. Significa que detrás de él...", ["La calzada queda cerrada temporalmente", "Se puede adelantar", "Hay un peligro, pero se puede pasar"], 0, "Roja es cerrada, verde es abierta y amarilla es atención."],
+ ["sen", "Un panel bajo una señal de peligro pone \"1000 m\", sin flechas. Indica...", ["Lo que dura el peligro", "La distancia hasta el peligro", "La velocidad"], 1, "Si tiene flechas hacia arriba a los lados, indica la longitud del tramo."],
+ ["prio", "Los peatones, fuera de poblado y sin acera, caminan por...", ["La derecha", "El centro", "La izquierda"], 2, "Así ven venir los coches de frente. Por la derecha van los grupos y quien empuja una bici."],
+ ["man", "Un patinete eléctrico (VMP) puede circular...", ["Por la acera, despacio", "Por la calle, a 25 km/h como máximo", "Por una carretera interurbana"], 1, "No puede ir por aceras, travesías, vías interurbanas, autopistas, autovías ni túneles."],
 ],
 A1: [
  ['mperm','¿Con qué edad mínima se puede obtener el permiso A1?',['15 años','16 años','18 años'],1,'El A1 se puede sacar con 16 años.'],
@@ -604,15 +713,23 @@ senales: [
 (function () {
   const T = window.DATOS.temas, plan = [];
   // tema del libro (1-10) que amplía cada tema de la web
-  const LIB = { perm: 2, vel: 9, sen: 5, prio: 6, man: 6, par: 6, luz: 6, alc: 4, pas: 3, acc: 10, veh: 2, aut: 6,
-                mperm: 1, mand: 1, equip: 3, tec: 7, adv: 9, pasaj: 9, mmant: 8, mnorm: 6 };
+  const LIB = { mperm: 1, mand: 1, equip: 3, tec: 7, adv: 9, pasaj: 9, mmant: 8, mnorm: 6 };
   const TL = ['Nociones básicas', 'Documentación', 'Equipamiento de protección', 'Factores de riesgo que afectan al conductor', 'La vía y su señalización', 'Normas de circulación', 'Técnicas de conducción preventiva', 'Mantenimiento básico', 'Conducción segura', 'Comportamiento en caso de accidente'];
-  const libro = (t, l) => { const n = LIB[t.id]; if (!n) return [];
-    return [{ txt: l === 'B' ? 'Lee el tema ' + n + ' del libro de moto: ' + TL[n - 1] + ' (más completo; también entra en el examen común)' : 'Lee el tema ' + n + ' del libro: ' + TL[n - 1] + ' (más completo)', go: 'apuntes', ap: n - 1 }]; };
+  // temas del libro del B (1-15): el primero va en la 2.ª misión; el segundo, al final para no mover las ya marcadas
+  const LIBB = { perm: [9, 1], vel: [5], sen: [2], prio: [8], man: [7], par: [7], luz: [6, 15], alc: [10], pas: [11], acc: [13], veh: [14, 12], aut: [3, 4] };
+  const TLB = ['Nociones básicas', 'Señalización de la vía', 'Utilización de la vía', 'Otros usuarios de la vía', 'Velocidad', 'Alumbrado y señalización del vehículo', 'Maniobras', 'Prioridad de paso', 'Documentación', 'Factores que afectan al conductor', 'Seguridad activa, pasiva y preventiva', 'Transporte de personas y mercancías', 'Conducción segura', 'Mantenimiento mecánico', 'Conducción de motocicletas'];
+  const leer = (l, n, tit, pre) => ({ txt: pre + ' el tema ' + n + ' del libro: ' + tit + (pre === 'Lee' ? ' (más completo)' : ''), go: 'apuntes', lic: l, ap: n - 1 });
+  const libro = t => LIB[t.id] ? [leer('A1', LIB[t.id], TL[LIB[t.id] - 1], 'Lee')] : [];
+  const libroB = (t, k) => (LIBB[t.id] || [])[k] ? [leer('B', LIBB[t.id][k], TLB[LIBB[t.id][k] - 1], k ? 'Lee también' : 'Lee')] : [];
+  // test de la plataforma de la autoescuela que corresponde a cada día del B
+  const CNAE = { perm: '1', vel: '5', sen: '2', prio: '8', man: '7', par: '7', luz: '6', alc: '9', pas: '10 y el 11', acc: '12', veh: '12', aut: '3 y el 4' };
+  const cnae = t => [{ txt: 'En la web de la autoescuela (carnetcnae.com), haz el test ' + CNAE[t.id], url: 'https://www.carnetcnae.com', go: 'test' }];
   T.B.forEach((t, i) => plan.push({ t: 'B · ' + t.t, tareas: [
     { txt: 'Lee el tema ' + (i + 1) + ': ' + t.t, go: 'temario', lic: 'B', tema: i },
-    ...libro(t, 'B'),
-    { txt: 'Practica las preguntas del tema', go: 'test', lic: 'B', modo: 'tema', tema: i }]}));
+    ...libroB(t, 0),
+    { txt: 'Practica las preguntas del tema', go: 'test', lic: 'B', modo: 'tema', tema: i },
+    ...libroB(t, 1),
+    ...cnae(t)]}));
   plan.push({ t: 'B · Repaso de fallos', tareas: [
     { txt: 'Repasa todos tus fallos del B', go: 'test', lic: 'B', modo: 'fallos' },
     { txt: 'Repasa las señales', go: 'senales' }]});
@@ -620,7 +737,7 @@ senales: [
     { txt: 'Simulacro completo del examen común', go: 'test', lic: 'B', modo: 'examen' }]});
   T.A1.forEach((t, i) => plan.push({ t: 'A1 · ' + t.t, tareas: [
     { txt: 'Lee el tema ' + (i + 1) + ': ' + t.t, go: 'temario', lic: 'A1', tema: i },
-    ...libro(t, 'A1'),
+    ...libro(t),
     { txt: 'Practica las preguntas del tema', go: 'test', lic: 'A1', modo: 'tema', tema: i }]}));
   plan.push({ t: 'A1 · Repaso de fallos', tareas: [
     { txt: 'Repasa todos tus fallos del A1', go: 'test', lic: 'A1', modo: 'fallos' }]});
