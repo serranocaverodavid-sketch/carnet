@@ -14,9 +14,9 @@ let S = {};
 try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
 function normaliza() {
   S.lic = S.lic || 'B';
-  // plan nuevo (20 dic - 11 ene): sus ticks van en claves nuevas para no mezclarse con el plan viejo de 30 días
-  ['done', 'hecho', 'start', 'exam'].forEach(k => delete S[k]);
-  S.dd = S.dd || {};
+  // plan del 20 dic al 11 ene (10 días A1 + 10 B + 3 de tests): sus ticks van en claves nuevas para no mezclarse con planes anteriores
+  ['done', 'hecho', 'start', 'exam', 'dd', 'm'].forEach(k => delete S[k]);
+  S.dh = S.dh || {};
   S.fallos = S.fallos || { B: {}, A1: {} };
   S.hist = S.hist || [];
   S.tema = S.tema || { B: 0, A1: 0 };
@@ -27,7 +27,7 @@ function normaliza() {
   S.apB = S.apB || 0;
   S.scat = S.scat || 'todas';
   S.tvista = S.tvista || 'resumen';
-  S.m = S.m || {};
+  S.mi = S.mi || {};
 }
 normaliza();
 /* modo claro / oscuro: si no se ha elegido, sigue al sistema */
@@ -56,8 +56,8 @@ const subir = () => nube ? nube.ref.set({ s: JSON.stringify(S), t: S._t || Date.
 const unir = (a, b) => { const o = { ...(b || {}) }; Object.keys(a || {}).forEach(k => { o[k] = !!(a[k] || o[k]); }); return o; };
 function fusiona(l, r) {
   const o = { ...l, ...r };
-  o.dd = unir(l.dd, r.dd);
-  o.m = unir(l.m, r.m);
+  o.dh = unir(l.dh, r.dh);
+  o.mi = unir(l.mi, r.mi);
   const vistos = new Set((r.hist || []).map(h => JSON.stringify(h)));
   o.hist = [...(r.hist || []), ...(l.hist || []).filter(h => !vistos.has(JSON.stringify(h)))];
   o.fallos = { B: { ...(l.fallos || {}).B, ...(r.fallos || {}).B }, A1: { ...(l.fallos || {}).A1, ...(r.fallos || {}).A1 } };
@@ -142,17 +142,17 @@ const ICO = {
 
 /* ---------- vistas ---------- */
 let diaSel = null;   // día abierto en el plan
-const hechoT = (d, i) => !!S.m[d + ':' + i];
+const hechoT = (d, i) => !!S.mi[d + ':' + i];
 const diaCompleto = d => D.plan[d - 1].tareas.every((_, i) => hechoT(d, i));
 const larga = s => fecha(s).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
 function vPlan() {
   const d = diaHoy(), sel = diaSel || d, quedan = dias(hoy(), S.fex);
-  const hechos = Object.keys(S.dd).filter(k => S.dd[k] && k <= N).length;
+  const hechos = Object.keys(S.dh).filter(k => S.dh[k] && k <= N).length;
   const ultimos = S.hist.slice(-5);
   const media = ultimos.length ? Math.round(ultimos.reduce((a, h) => a + h.ok / h.n, 0) / ultimos.length * 100) : null;
   const carriles = Array.from({ length: Math.ceil(N / 8) }, (_, c) => `<div class="lane">${Array.from({ length: Math.min(8, N - c * 8) }, (_, k) => {
-    const n = c * 8 + k + 1, cls = (S.dd[n] ? 'ok' : n === d ? 'hoy' : n > d ? 'fut' : '') + (n === sel ? ' sel' : '');
-    return `<button class="hito ${cls}" data-ver="${n}" aria-pressed="${n === sel}" aria-label="Día ${n}: ${esc(D.plan[n - 1].t)}${S.dd[n] ? ', hecho' : ''}"><small>${corta(sumar(S.ini, n - 1))}</small><span>${S.dd[n] ? '✓' : n}</span></button>`;
+    const n = c * 8 + k + 1, cls = (S.dh[n] ? 'ok' : n === d ? 'hoy' : n > d ? 'fut' : '') + (n === sel ? ' sel' : '');
+    return `<button class="hito ${cls}" data-ver="${n}" aria-pressed="${n === sel}" aria-label="Día ${n}: ${esc(D.plan[n - 1].t)}${S.dh[n] ? ', hecho' : ''}"><small>${corta(sumar(S.ini, n - 1))}</small><span>${S.dh[n] ? '✓' : n}</span></button>`;
   }).join('')}</div>`).join('');
   const P = D.plan[sel - 1], nh = P.tareas.filter((_, i) => hechoT(sel, i)).length, completo = nh === P.tareas.length;
   return `
@@ -448,8 +448,8 @@ document.addEventListener('click', e => {
     const m = $('#mision'); if (m) m.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
     return;
   }
-  if (ds.tick) { const [d] = ds.tick.split(':').map(Number); S.m[ds.tick] = !S.m[ds.tick]; S.dd[d] = diaCompleto(d); save(); render(); return; }
-  if (ds.diatodo) { const d = +ds.diatodo, val = !diaCompleto(d); D.plan[d - 1].tareas.forEach((_, i) => { S.m[d + ':' + i] = val; }); S.dd[d] = val; save(); render(); return; }
+  if (ds.tick) { const [d] = ds.tick.split(':').map(Number); S.mi[ds.tick] = !S.mi[ds.tick]; S.dh[d] = diaCompleto(d); save(); render(); return; }
+  if (ds.diatodo) { const d = +ds.diatodo, val = !diaCompleto(d); D.plan[d - 1].tareas.forEach((_, i) => { S.mi[d + ':' + i] = val; }); S.dh[d] = val; save(); render(); return; }
   if ('irfallos' in ds) { $('#tus-fallos').scrollIntoView({ behavior: 'smooth' }); return; }
   if (ds.tvista) { S.tvista = ds.tvista; save(); render(); return; }
   if (ds.tarea) {
