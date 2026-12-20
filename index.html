@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Carnet A1 y B</title>
-<meta name="claude:search" content="Web de estudio para el examen teórico del carnet de coche (B) y de moto (A1) de la DGT. Tiene temario del B y del A1 (con los apuntes completos de los dos libros y buscador), tests tipo examen con corrección y repaso de fallos, más de 130 señales dibujadas por tipos (peligro, prohibición, obligación, indicación, semáforos, agentes y marcas viales) con buscador y modo de preguntas, y un plan de 30 días con cuenta atrás en el que cada día tiene sus misiones para marcar con un tick. Diseño de señales de tráfico: azul para el B y morado para la moto, hitos kilométricos para el progreso cifras clave subrayadas como con fosforito botón de modo claro u oscuro e inicio de sesión con Google para guardar el progreso, como una autoescuela online.">
+<meta name="claude:search" content="Web de estudio para el examen teórico del carnet de coche (B) y de moto (A1) de la DGT. Tiene temario del B y del A1 (con los apuntes completos de los dos libros y buscador), tests tipo examen con corrección y repaso de fallos, más de 130 señales dibujadas por tipos (peligro, prohibición, obligación, indicación, semáforos, agentes y marcas viales) con buscador y modo de preguntas, y un plan de estudio hasta el examen del 12 de enero, con cuenta atrás, en el que cada día tiene sus misiones para marcar con un tick. Diseño de señales de tráfico: azul para el B y morado para la moto, hitos kilométricos para el progreso cifras clave subrayadas como con fosforito botón de modo claro u oscuro e inicio de sesión con Google para guardar el progreso, como una autoescuela online.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
@@ -117,9 +117,9 @@ main{padding-block:0 64px}
 .fcab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 24px;margin-bottom:6px}
 .fcab p{color:var(--soft);margin-top:6px}
 .fcab h2 .n{font-size:16px;background:var(--rojo);color:#fff;border-radius:99px;padding:2px 10px;vertical-align:middle}
-/* carretera de 30 días */
+/* carretera del plan */
 .road{background:var(--asfalto);border-radius:18px;padding:18px clamp(10px,2vw,22px) 8px;display:grid;gap:4px}
-.lane{position:relative;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(4px,1vw,12px);padding-bottom:18px}
+.lane{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(4px,1vw,12px);padding-bottom:18px}
 .lane::after{content:"";position:absolute;left:0;right:0;bottom:7px;height:4px;background:repeating-linear-gradient(90deg,#f4f4f4 0 26px,transparent 26px 46px);opacity:.75}
 .hito{border:0;background:#f7f8fa;color:#1d232b;border-radius:12px 12px 4px 4px;border-top:11px solid var(--rojo);min-height:64px;padding:4px 2px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;box-shadow:inset 0 -6px 0 #d4d9df,0 3px 0 #15181c}
 .hito small{font-size:13px;font-weight:600;color:#5b6571;line-height:1}
@@ -269,7 +269,7 @@ main{padding-block:0 64px}
 .grupo{margin-top:26px}
 .grupo h3{margin-bottom:12px}
 @media(max-width:860px){.quiz{grid-template-columns:minmax(0,1fr)}.qsenal svg{max-width:160px}.dos,.temario,.hero{grid-template-columns:minmax(0,1fr)}.indice{position:static;display:flex;overflow-x:auto;gap:6px;padding-bottom:4px;scrollbar-width:none}.indice button{flex:none;display:flex;border:1px solid var(--line)}}
-@media(max-width:600px){.cuenta .ct{display:none}.cuenta{padding:0 9px}.cab{flex-wrap:nowrap}.cab>div:first-child{flex:1 1 0;padding-bottom:22px}.poste:not(:first-child){display:none}.poste svg{width:58px}.poste i{height:26px;width:6px}.lane{grid-template-columns:repeat(5,minmax(0,1fr))}.top .wrap{gap:8px 12px}.marca{font-size:17px}.lic button{padding:6px 10px}.lic button b{font-size:16px}.hito{min-height:56px}.op{font-size:16px}}
+@media(max-width:600px){.cuenta .ct{display:none}.cuenta{padding:0 9px}.cab{flex-wrap:nowrap}.cab>div:first-child{flex:1 1 0;padding-bottom:22px}.poste:not(:first-child){display:none}.poste svg{width:58px}.poste i{height:26px;width:6px}.lane{grid-template-columns:repeat(4,minmax(0,1fr))}.top .wrap{gap:8px 12px}.marca{font-size:17px}.lic button{padding:6px 10px}.lic button b{font-size:16px}.hito{min-height:56px}.op{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.hito{transition:none}.hito:hover,.hito.sel{transform:none}.modo-btn{transition:none}.modo-btn:hover{transform:none}.entra>*{animation:none}.prog i,.top,.btn,.op,.scard{transition:none}.scard:hover{transform:none}}
 </style>
 </head>
@@ -283,7 +283,7 @@ main{padding-block:0 64px}
     <button class="cuenta" id="cuenta-btn" type="button" hidden></button>
     <button class="modo-btn" id="modo-btn" type="button"></button>
     <nav class="tabs" aria-label="Secciones">
-      <a href="#plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>Plan 30 días</a>
+      <a href="#plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>Plan</a>
       <a href="#temario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>Temario</a>
       <a href="#test"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>Tests <span class="n" id="nfallos"></span></a>
       <a href="#senales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v4"/><path d="M12 17.5v.5"/></svg>Señales</a>

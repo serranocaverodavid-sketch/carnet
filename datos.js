@@ -709,53 +709,61 @@ senales: [
 ]
 };
 
-// Plan de 30 días, generado a partir de los temas
+// Plan de estudio: del 20 de diciembre al 11 de enero (examen el 12 de enero)
 (function () {
-  const T = window.DATOS.temas, plan = [];
-  // tema del libro (1-10) que amplía cada tema de la web
+  const T = window.DATOS.temas;
+  const tB = id => T.B.findIndex(t => t.id === id), tA = id => T.A1.findIndex(t => t.id === id);
+  // tema del libro del A1 (1-10) que amplía cada tema de moto de la web
   const LIB = { mperm: 1, mand: 1, equip: 3, tec: 7, adv: 9, pasaj: 9, mmant: 8, mnorm: 6 };
   const TL = ['Nociones básicas', 'Documentación', 'Equipamiento de protección', 'Factores de riesgo que afectan al conductor', 'La vía y su señalización', 'Normas de circulación', 'Técnicas de conducción preventiva', 'Mantenimiento básico', 'Conducción segura', 'Comportamiento en caso de accidente'];
-  // temas del libro del B (1-15): el primero va en la 2.ª misión; el segundo, al final para no mover las ya marcadas
+  // temas del libro del B (1-15) que amplían cada tema del B de la web
   const LIBB = { perm: [9, 1], vel: [5], sen: [2], prio: [8], man: [7], par: [7], luz: [6, 15], alc: [10], pas: [11], acc: [13], veh: [14, 12], aut: [3, 4] };
   const TLB = ['Nociones básicas', 'Señalización de la vía', 'Utilización de la vía', 'Otros usuarios de la vía', 'Velocidad', 'Alumbrado y señalización del vehículo', 'Maniobras', 'Prioridad de paso', 'Documentación', 'Factores que afectan al conductor', 'Seguridad activa, pasiva y preventiva', 'Transporte de personas y mercancías', 'Conducción segura', 'Mantenimiento mecánico', 'Conducción de motocicletas'];
-  const leer = (l, n, tit, pre) => ({ txt: pre + ' el tema ' + n + ' del libro: ' + tit + (pre === 'Lee' ? ' (más completo)' : ''), go: 'apuntes', lic: l, ap: n - 1 });
-  const libro = t => LIB[t.id] ? [leer('A1', LIB[t.id], TL[LIB[t.id] - 1], 'Lee')] : [];
-  const libroB = (t, k) => (LIBB[t.id] || [])[k] ? [leer('B', LIBB[t.id][k], TLB[LIBB[t.id][k] - 1], k ? 'Lee también' : 'Lee')] : [];
-  // test de la plataforma de la autoescuela que corresponde a cada día del B
+  // test de carnetcnae.com que corresponde a cada tema del B (según la autoescuela)
   const CNAE = { perm: '1', vel: '5', sen: '2', prio: '8', man: '7', par: '7', luz: '6', alc: '9', pas: '10 y el 11', acc: '12', veh: '12', aut: '3 y el 4' };
-  const cnae = t => [{ txt: 'En la web de la autoescuela (carnetcnae.com), haz el test ' + CNAE[t.id], url: 'https://www.carnetcnae.com', go: 'test' }];
-  T.B.forEach((t, i) => plan.push({ t: 'B · ' + t.t, tareas: [
-    { txt: 'Lee el tema ' + (i + 1) + ': ' + t.t, go: 'temario', lic: 'B', tema: i },
-    ...libroB(t, 0),
-    { txt: 'Practica las preguntas del tema', go: 'test', lic: 'B', modo: 'tema', tema: i },
-    ...libroB(t, 1),
-    ...cnae(t)]}));
-  plan.push({ t: 'B · Repaso de fallos', tareas: [
-    { txt: 'Repasa todos tus fallos del B', go: 'test', lic: 'B', modo: 'fallos' },
-    { txt: 'Repasa las señales', go: 'senales' }]});
-  plan.push({ t: 'B · Primer simulacro', tareas: [
-    { txt: 'Simulacro completo del examen común', go: 'test', lic: 'B', modo: 'examen' }]});
-  T.A1.forEach((t, i) => plan.push({ t: 'A1 · ' + t.t, tareas: [
-    { txt: 'Lee el tema ' + (i + 1) + ': ' + t.t, go: 'temario', lic: 'A1', tema: i },
-    ...libro(t),
-    { txt: 'Practica las preguntas del tema', go: 'test', lic: 'A1', modo: 'tema', tema: i }]}));
-  plan.push({ t: 'A1 · Repaso de fallos', tareas: [
-    { txt: 'Repasa todos tus fallos del A1', go: 'test', lic: 'A1', modo: 'fallos' }]});
-  plan.push({ t: 'A1 · Primer simulacro', tareas: [
-    { txt: 'Simulacro completo de moto', go: 'test', lic: 'A1', modo: 'examen' }]});
-  [['B', 'Simulacro B + fallos'], ['A1', 'Simulacro A1 + fallos'], ['B', 'Simulacro B + fallos']].forEach(([l, t]) =>
-    plan.push({ t, tareas: [
-      { txt: 'Simulacro completo', go: 'test', lic: l, modo: 'examen' },
-      { txt: 'Repasa los fallos', go: 'test', lic: l, modo: 'fallos' }]}));
-  plan.push({ t: 'Señales y fallos', tareas: [
-    { txt: 'Todas las señales sin mirar el nombre', go: 'senales' },
-    { txt: 'Fallos del B', go: 'test', lic: 'B', modo: 'fallos' },
-    { txt: 'Fallos del A1', go: 'test', lic: 'A1', modo: 'fallos' }]});
-  plan.push({ t: 'Doble simulacro', tareas: [
-    { txt: 'Simulacro del B', go: 'test', lic: 'B', modo: 'examen' },
-    { txt: 'Simulacro del A1', go: 'test', lic: 'A1', modo: 'examen' }]});
-  plan.push({ t: 'Repaso ligero y a descansar', tareas: [
-    { txt: 'Lee las cifras clave del B', go: 'temario', lic: 'B', tema: 0 },
-    { txt: 'Lee las cifras clave del A1', go: 'temario', lic: 'A1', tema: 0 }]});
-  window.DATOS.plan = plan.slice(0, 30);
+  const CN = 'https://www.carnetcnae.com';
+  const leer = (l, n, tit) => ({ txt: 'Lee el tema ' + n + ' de tu libro: ' + tit, go: 'apuntes', lic: l, ap: n - 1 });
+  const temaB = id => { const i = tB(id), t = T.B[i]; return [
+    { txt: 'Lee el resumen: ' + t.t, go: 'temario', lic: 'B', tema: i },
+    ...LIBB[id].map(n => leer('B', n, TLB[n - 1])),
+    { txt: 'Practica las preguntas de «' + t.t + '»', go: 'test', lic: 'B', modo: 'tema', tema: i },
+    { txt: 'En carnetcnae.com, haz el test ' + CNAE[id], url: CN, go: 'test' }]; };
+  const temaA = id => { const i = tA(id), t = T.A1[i]; return [
+    { txt: 'Lee el resumen: ' + t.t, go: 'temario', lic: 'A1', tema: i },
+    leer('A1', LIB[id], TL[LIB[id] - 1]),
+    { txt: 'Practica las preguntas de «' + t.t + '»', go: 'test', lic: 'A1', modo: 'tema', tema: i }]; };
+  const sim = l => ({ txt: 'Simulacro de examen del ' + l, go: 'test', lic: l, modo: 'examen' });
+  const fal = l => ({ txt: 'Repasa tus fallos del ' + l, go: 'test', lic: l, modo: 'fallos' });
+  const sen = { txt: 'Repasa las señales (con «Ocultar nombres»)', go: 'senales' };
+  const evalua = { txt: 'En carnetcnae.com, haz un «Evalúate» (meta: 0 o 1 fallos)', url: CN, go: 'test' };
+  const examinate = { txt: 'En carnetcnae.com, haz un «Prueba examinarte»', url: CN, go: 'test' };
+  const errores = { txt: 'En carnetcnae.com, haz el test de errores', url: CN, go: 'test' };
+  const tuauto = { txt: 'En tuautoescuela.es, haz un test de examen', url: 'http://www.tuautoescuela.es', go: 'test' };
+  // un día puede juntar varios temas: se quitan las misiones repetidas
+  const dia = (t, ...ts) => { const v = new Set(); return { t, tareas: ts.flat().filter(x => !v.has(x.txt) && v.add(x.txt)) }; };
+  window.DATOS.plan = [
+    dia('B · El permiso y los puntos', temaB('perm')),                    // dom 20 dic
+    dia('B · Velocidad y distancias', temaB('vel')),                      // lun 21
+    dia('B · Señales y su orden', temaB('sen'), sen),                     // mar 22
+    dia('B · Prioridad de paso', temaB('prio')),                          // mié 23
+    dia('B · Luces (Nochebuena: por la mañana)', temaB('luz')),           // jue 24
+    dia('Navidad · día ligero', fal('B'), sen),                           // vie 25
+    dia('B · Maniobras y estacionamiento', temaB('man'), temaB('par')),   // sáb 26
+    dia('B · Alcohol, drogas y fatiga', temaB('alc')),                    // dom 27
+    dia('B · Seguridad pasiva', temaB('pas')),                            // lun 28
+    dia('B · Accidentes y vehículo', temaB('acc'), temaB('veh')),         // mar 29
+    dia('B · Autopistas, túneles y pasos a nivel', temaB('aut')),         // mié 30
+    dia('Nochevieja · primer simulacro del B', sim('B'), fal('B'), evalua), // jue 31
+    dia('Año Nuevo · A1 suave: permisos y la moto', temaA('mperm'), temaA('mand')), // vie 1 ene
+    dia('A1 · Equipamiento del motorista', temaA('equip')),               // sáb 2
+    dia('A1 · Técnicas de conducción preventiva', temaA('tec')),          // dom 3
+    dia('A1 · Conducción segura, mal tiempo y pasajero', temaA('adv'), temaA('pasaj')), // lun 4
+    dia('A1 · Mantenimiento y normas para motos', temaA('mmant'), temaA('mnorm')),     // mar 5
+    dia('Reyes · primer simulacro del A1', fal('A1'), sim('A1')),         // mié 6
+    dia('Simulacro del B y fallos', sim('B'), fal('B'), evalua),          // jue 7
+    dia('Simulacro del A1 y señales', sim('A1'), fal('A1'), sen),         // vie 8
+    dia('Como en el examen: B', sim('B'), examinate, tuauto, fal('B')),   // sáb 9
+    dia('Doble simulacro', sim('B'), sim('A1'), errores, fal('B'), fal('A1')), // dom 10
+    dia('Repaso ligero y a dormir pronto', { txt: 'Lee las cifras clave del B', go: 'temario', lic: 'B', tema: 0 }, { txt: 'Lee las cifras clave del A1', go: 'temario', lic: 'A1', tema: 0 }, sen) // lun 11
+  ];
 })();

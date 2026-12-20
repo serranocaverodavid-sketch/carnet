@@ -14,19 +14,20 @@ let S = {};
 try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
 function normaliza() {
   S.lic = S.lic || 'B';
-  S.done = S.done || {};
+  // plan nuevo (20 dic - 11 ene): sus ticks van en claves nuevas para no mezclarse con el plan viejo de 30 días
+  ['done', 'hecho', 'start', 'exam'].forEach(k => delete S[k]);
+  S.dd = S.dd || {};
   S.fallos = S.fallos || { B: {}, A1: {} };
   S.hist = S.hist || [];
   S.tema = S.tema || { B: 0, A1: 0 };
-  S.start = S.start || hoy();
-  S.exam = S.exam || sumar(S.start, 30);
+  S.ini = S.ini || '2026-12-20';
+  S.fex = S.fex || '2027-01-12';
   S.ocultar = !!S.ocultar;
   S.ap = S.ap || 0;
   S.apB = S.apB || 0;
   S.scat = S.scat || 'todas';
   S.tvista = S.tvista || 'resumen';
-  S.hecho = S.hecho || {};
-  Object.keys(S.done).forEach(n => { if (S.done[n] && window.DATOS.plan[n - 1]) window.DATOS.plan[n - 1].tareas.forEach((_, i) => { S.hecho[n + ':' + i] = true; }); });
+  S.m = S.m || {};
 }
 normaliza();
 /* modo claro / oscuro: si no se ha elegido, sigue al sistema */
@@ -55,8 +56,8 @@ const subir = () => nube ? nube.ref.set({ s: JSON.stringify(S), t: S._t || Date.
 const unir = (a, b) => { const o = { ...(b || {}) }; Object.keys(a || {}).forEach(k => { o[k] = !!(a[k] || o[k]); }); return o; };
 function fusiona(l, r) {
   const o = { ...l, ...r };
-  o.done = unir(l.done, r.done);
-  o.hecho = unir(l.hecho, r.hecho);
+  o.dd = unir(l.dd, r.dd);
+  o.m = unir(l.m, r.m);
   const vistos = new Set((r.hist || []).map(h => JSON.stringify(h)));
   o.hist = [...(r.hist || []), ...(l.hist || []).filter(h => !vistos.has(JSON.stringify(h)))];
   o.fallos = { B: { ...(l.fallos || {}).B, ...(r.fallos || {}).B }, A1: { ...(l.fallos || {}).A1, ...(r.fallos || {}).A1 } };
@@ -122,7 +123,8 @@ const q = id => { const [l, i] = id.split(':'); const r = D.preg[l][+i]; return 
 const temaNom = (l, id) => (D.temas[l].find(t => t.id === id) || { t: '' }).t;
 const ids = (l, f) => D.preg[l].map((r, i) => l + ':' + i).filter(id => !f || f(q(id)));
 const nFallos = l => Object.keys(S.fallos[l]).length;
-const diaHoy = () => Math.min(30, Math.max(1, dias(S.start, hoy()) + 1));
+const N = D.plan.length;
+const diaHoy = () => Math.min(N, Math.max(1, dias(S.ini, hoy()) + 1));
 
 /* ---------- formato de los puntos ---------- */
 const NUM = /(?<![\wáéíóúñÁÉÍÓÚÑ&#])(\d+(?:[.,]\d+)*(?:\s?(?:km\/h|km|%|años|año|meses|cm³|kW|kg|mg\/l|g\/l|€|puntos|días|horas|gramos|min|mm|m|s|h|W|°|grados|plazas|veces))?)(?![\wáéíóúñ])/g;
@@ -140,54 +142,54 @@ const ICO = {
 
 /* ---------- vistas ---------- */
 let diaSel = null;   // día abierto en el plan
-const hechoT = (d, i) => !!S.hecho[d + ':' + i];
+const hechoT = (d, i) => !!S.m[d + ':' + i];
 const diaCompleto = d => D.plan[d - 1].tareas.every((_, i) => hechoT(d, i));
 const larga = s => fecha(s).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
 function vPlan() {
-  const d = diaHoy(), sel = diaSel || d, quedan = dias(hoy(), S.exam);
-  const hechos = Object.keys(S.done).filter(k => S.done[k]).length;
+  const d = diaHoy(), sel = diaSel || d, quedan = dias(hoy(), S.fex);
+  const hechos = Object.keys(S.dd).filter(k => S.dd[k] && k <= N).length;
   const ultimos = S.hist.slice(-5);
   const media = ultimos.length ? Math.round(ultimos.reduce((a, h) => a + h.ok / h.n, 0) / ultimos.length * 100) : null;
-  const carriles = [0, 1, 2].map(c => `<div class="lane">${Array.from({ length: 10 }, (_, k) => {
-    const n = c * 10 + k + 1, cls = (S.done[n] ? 'ok' : n === d ? 'hoy' : n > d ? 'fut' : '') + (n === sel ? ' sel' : '');
-    return `<button class="hito ${cls}" data-ver="${n}" aria-pressed="${n === sel}" aria-label="Día ${n}: ${esc(D.plan[n - 1].t)}${S.done[n] ? ', hecho' : ''}"><small>día</small><span>${S.done[n] ? '✓' : n}</span></button>`;
+  const carriles = Array.from({ length: Math.ceil(N / 8) }, (_, c) => `<div class="lane">${Array.from({ length: Math.min(8, N - c * 8) }, (_, k) => {
+    const n = c * 8 + k + 1, cls = (S.dd[n] ? 'ok' : n === d ? 'hoy' : n > d ? 'fut' : '') + (n === sel ? ' sel' : '');
+    return `<button class="hito ${cls}" data-ver="${n}" aria-pressed="${n === sel}" aria-label="Día ${n}: ${esc(D.plan[n - 1].t)}${S.dd[n] ? ', hecho' : ''}"><small>${corta(sumar(S.ini, n - 1))}</small><span>${S.dd[n] ? '✓' : n}</span></button>`;
   }).join('')}</div>`).join('');
   const P = D.plan[sel - 1], nh = P.tareas.filter((_, i) => hechoT(sel, i)).length, completo = nh === P.tareas.length;
   return `
   <section class="hero">
     <div>
-      <h1>Día ${d} de 30</h1>
+      <h1>Día ${d} de ${N}</h1>
       <p>${quedan === 0 ? 'El examen es hoy. ¡A por ello!' : quedan < 0 ? 'La fecha del examen ya ha pasado: cámbiala abajo si se ha movido.' : 'Pulsa un día de la carretera para ver sus misiones. Márcalas con un tick cuando las hagas y el día se completa solo.'}</p>
-      <div class="avance"><div><i style="width:${hechos / 30 * 100}%"></i></div><span>${hechos} de 30 días completados</span></div>
+      <div class="avance"><div><i style="width:${hechos / N * 100}%"></i></div><span>${hechos} de ${N} días completados</span></div>
     </div>
-    <div class="cartel" role="img" aria-label="Faltan ${Math.max(0, quedan)} días para el examen, el ${corta(S.exam)}"><b>${Math.max(0, quedan)}</b><span>${quedan === 1 ? 'día' : 'días'} para el examen</span><small>${corta(S.exam)}</small></div>
+    <div class="cartel" role="img" aria-label="Faltan ${Math.max(0, quedan)} días para el examen, el ${corta(S.fex)}"><b>${Math.max(0, quedan)}</b><span>${quedan === 1 ? 'día' : 'días'} para el examen</span><small>${corta(S.fex)}</small></div>
   </section>
   <div class="road">${carriles}</div>
   <div class="leyenda"><span><i style="background:#f6c700"></i>Hoy</span><span><i style="background:#dbe8fb;border:1px solid #1450a3"></i>Completado</span><span><i style="background:#f7f8fa;border:1px solid #ccc"></i>Pendiente</span><span><i style="background:none;border:3px solid var(--lic)"></i>Día abierto</span></div>
   <div class="dos">
     <section class="panel mision" id="mision" aria-live="polite">
       <div class="mcab">
-        <div><span class="tema">Día ${sel} · ${larga(sumar(S.start, sel - 1))}${sel === d ? ' · hoy' : ''}</span><h2>${esc(P.t)}</h2></div>
+        <div><span class="tema">Día ${sel} · ${larga(sumar(S.ini, sel - 1))}${sel === d ? ' · hoy' : ''}</span><h2>${esc(P.t)}</h2></div>
         <span class="tag ${completo ? '' : 'pend'}">${completo ? '✓ Completado' : nh + ' de ' + P.tareas.length + ' misiones'}</span>
       </div>
       <ul class="tareas">${P.tareas.map((t, i) => { const h = hechoT(sel, i); return `<li class="${h ? 'ok' : ''}"><button class="tick" data-tick="${sel}:${i}" aria-pressed="${h}" aria-label="${h ? 'Desmarcar' : 'Marcar como hecha'}: ${esc(t.txt)}">${ico('<path d="M5 12.5l4.5 4.5L19 7.5"/>')}</button><span class="txt">${esc(t.txt)}</span><button class="btn sec ir" data-tarea="${sel}:${i}">${ico(ICO[t.go] || ICO.test)}${t.url ? 'Abrir' : 'Ir'}</button></li>`; }).join('')}</ul>
       <div class="qnav">
         <button class="btn sec" data-ver="${sel - 1}" ${sel === 1 ? 'disabled' : ''}>← Día ${Math.max(1, sel - 1)}</button>
         <button class="btn ${completo ? 'sec' : ''}" data-diatodo="${sel}">${completo ? 'Desmarcar el día' : 'Marcar todo el día'}</button>
-        <button class="btn sec" data-ver="${sel + 1}" ${sel === 30 ? 'disabled' : ''}>Día ${Math.min(30, sel + 1)} →</button>
+        <button class="btn sec" data-ver="${sel + 1}" ${sel === N ? 'disabled' : ''}>Día ${Math.min(N, sel + 1)} →</button>
       </div>
     </section>
     <section class="panel">
       <h2>Tu progreso</h2>
       <div class="kpis">
-        <div class="kpi"><b>${hechos}/30</b><span>días completados</span></div>
+        <div class="kpi"><b>${hechos}/${N}</b><span>días completados</span></div>
         <div class="kpi"><b>${S.hist.length}</b><span>tests hechos</span></div>
         <div class="kpi"><b>${media === null ? '—' : media + ' %'}</b><span>acierto (últimos 5)</span></div>
         <div class="kpi"><b>${nFallos('B') + nFallos('A1')}</b><span>preguntas por repasar</span></div>
       </div>
       <div class="fechas">
-        <label for="f-start">Empecé el plan el<input type="date" id="f-start" value="${S.start}"></label>
-        <label for="f-exam">Fecha del examen<input type="date" id="f-exam" value="${S.exam}"></label>
+        <label for="f-start">El plan empieza el<input type="date" id="f-start" value="${S.ini}"></label>
+        <label for="f-exam">Fecha del examen<input type="date" id="f-exam" value="${S.fex}"></label>
       </div>
     </section>
   </div>`;
@@ -442,12 +444,12 @@ document.addEventListener('click', e => {
   if (b.id === 'modo-btn') { S.modo = oscuro() ? 'light' : 'dark'; save(); pintaModo(); return; }
   if (ds.lic) { if (T && !T.fin && ds.lic !== T.lic) T = null; S.lic = ds.lic; save(); render(); return; }
   if (ds.ver !== undefined && !b.disabled) {
-    diaSel = Math.min(30, Math.max(1, +ds.ver)); render();
+    diaSel = Math.min(N, Math.max(1, +ds.ver)); render();
     const m = $('#mision'); if (m) m.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
     return;
   }
-  if (ds.tick) { const [d] = ds.tick.split(':').map(Number); S.hecho[ds.tick] = !S.hecho[ds.tick]; S.done[d] = diaCompleto(d); save(); render(); return; }
-  if (ds.diatodo) { const d = +ds.diatodo, val = !diaCompleto(d); D.plan[d - 1].tareas.forEach((_, i) => { S.hecho[d + ':' + i] = val; }); S.done[d] = val; save(); render(); return; }
+  if (ds.tick) { const [d] = ds.tick.split(':').map(Number); S.m[ds.tick] = !S.m[ds.tick]; S.dd[d] = diaCompleto(d); save(); render(); return; }
+  if (ds.diatodo) { const d = +ds.diatodo, val = !diaCompleto(d); D.plan[d - 1].tareas.forEach((_, i) => { S.m[d + ':' + i] = val; }); S.dd[d] = val; save(); render(); return; }
   if ('irfallos' in ds) { $('#tus-fallos').scrollIntoView({ behavior: 'smooth' }); return; }
   if (ds.tvista) { S.tvista = ds.tvista; save(); render(); return; }
   if (ds.tarea) {
@@ -486,8 +488,8 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.id === 'f-start' && t.value) { S.start = t.value; save(); render(); }
-  if (t.id === 'f-exam' && t.value) { S.exam = t.value; save(); render(); }
+  if (t.id === 'f-start' && t.value) { S.ini = t.value; save(); render(); }
+  if (t.id === 'f-exam' && t.value) { S.fex = t.value; save(); render(); }
   if (t.id === 'ocultar') { S.ocultar = t.checked; save(); render(); }
 });
 document.addEventListener('keydown', e => {
