@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Carnet A1 y B</title>
-<meta name="claude:search" content="Web de estudio para el examen teórico del carnet de coche (B) y de moto (A1) de la DGT. Tiene temario del B y del A1 (con los apuntes completos de los dos libros y buscador), tests tipo examen con corrección y repaso de fallos, más de 130 señales dibujadas por tipos (peligro, prohibición, obligación, indicación, semáforos, agentes y marcas viales) con buscador y modo de preguntas, y un plan de estudio hasta el examen del 12 de enero, con cuenta atrás, en el que cada día tiene sus misiones para marcar con un tick. Diseño de señales de tráfico: azul para el B y morado para la moto, hitos kilométricos para el progreso cifras clave subrayadas como con fosforito botón de modo claro u oscuro e inicio de sesión con Google para guardar el progreso, como una autoescuela online.">
+<meta name="claude:search" content="Web de estudio para el examen teórico del carnet de coche (B) y de moto (A1) de la DGT. Tiene un temario único para el B y el A1 (los apuntes de los dos libros juntos, sin repetir, con resumen para memorizar y buscador), tests tipo examen con corrección y repaso de fallos, más de 130 señales dibujadas por tipos (peligro, prohibición, obligación, indicación, semáforos, agentes y marcas viales) con buscador y modo de preguntas, y un plan de estudio hasta el examen del 12 de enero, con cuenta atrás, en el que cada día tiene sus misiones para marcar con un tick. Diseño de señales de tráfico: azul para el B y morado para la moto, hitos kilométricos para el progreso cifras clave subrayadas como con fosforito botón de modo claro u oscuro e inicio de sesión con Google para guardar el progreso, como una autoescuela online.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
@@ -268,7 +268,11 @@ main{padding-block:0 64px}
 .puntos mark{background:var(--amar);color:#1d232b;border-radius:3px;padding:0 2px}
 .grupo{margin-top:26px}
 .grupo h3{margin-bottom:12px}
-@media(max-width:860px){.quiz{grid-template-columns:minmax(0,1fr)}.qsenal svg{max-width:160px}.dos,.temario,.hero{grid-template-columns:minmax(0,1fr)}.indice{position:static;display:flex;overflow-x:auto;gap:6px;padding-bottom:4px;scrollbar-width:none}.indice button{flex:none;display:flex;border:1px solid var(--line)}}
+.indice .grp{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);padding:12px 10px 4px}
+.indice .grp:first-child{padding-top:0}
+h3.sub{margin-top:28px;font-size:20px}
+.practica{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+@media(max-width:860px){.quiz{grid-template-columns:minmax(0,1fr)}.qsenal svg{max-width:160px}.dos,.temario,.hero{grid-template-columns:minmax(0,1fr)}.indice .grp{display:none}.indice{position:static;display:flex;overflow-x:auto;gap:6px;padding-bottom:4px;scrollbar-width:none}.indice button{flex:none;display:flex;border:1px solid var(--line)}}
 @media(max-width:600px){.cuenta .ct{display:none}.cuenta{padding:0 9px}.cab{flex-wrap:nowrap}.cab>div:first-child{flex:1 1 0;padding-bottom:22px}.poste:not(:first-child){display:none}.poste svg{width:58px}.poste i{height:26px;width:6px}.lane{grid-template-columns:repeat(4,minmax(0,1fr))}.top .wrap{gap:8px 12px}.marca{font-size:17px}.lic button{padding:6px 10px}.lic button b{font-size:16px}.hito{min-height:56px}.op{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.hito{transition:none}.hito:hover,.hito.sel{transform:none}.modo-btn{transition:none}.modo-btn:hover{transform:none}.entra>*{animation:none}.prog i,.top,.btn,.op,.scard{transition:none}.scard:hover{transform:none}}
 </style>
@@ -293,9 +297,8 @@ main{padding-block:0 64px}
 <main class="wrap" id="main"><p>Cargando…</p></main>
 <footer class="pie"><div class="wrap"><span><b>Carnet A1 + B</b> · teórico de la DGT</span><span>Estudia un poco cada día. ¡Mucha suerte en el examen!</span></div></footer>
 <script src="firebase-config.js" onerror="window.FIREBASE_CONFIG=null"></script>
+<script src="temario.js"></script>
 <script src="datos.js"></script>
-<script src="libro.js"></script>
-<script src="libro_b.js"></script>
 <script src="senales.js"></script>
 <script src="app.js"></script>
 </body>

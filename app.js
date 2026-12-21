@@ -14,17 +14,17 @@ let S = {};
 try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
 function normaliza() {
   S.lic = S.lic || 'B';
-  // plan del 20 dic al 11 ene (10 días A1 + 10 B + 3 de tests): sus ticks van en claves nuevas para no mezclarse con planes anteriores
-  ['done', 'hecho', 'start', 'exam', 'dd', 'm'].forEach(k => delete S[k]);
+  // plan del 21 dic al 11 ene con el temario único (versión 3): al cambiar de versión se reinician fechas y ticks
+  ['done', 'hecho', 'start', 'exam', 'dd', 'm', 'ap', 'apB'].forEach(k => delete S[k]);
+  if (S.pv !== 3) { S.pv = 3; S.ini = '2026-12-21'; S.fex = '2027-01-12'; S.mi = {}; S.dh = {}; }
   S.dh = S.dh || {};
   S.fallos = S.fallos || { B: {}, A1: {} };
   S.hist = S.hist || [];
   S.tema = S.tema || { B: 0, A1: 0 };
-  S.ini = S.ini || '2026-12-20';
+  S.ini = S.ini || '2026-12-21';
   S.fex = S.fex || '2027-01-12';
   S.ocultar = !!S.ocultar;
-  S.ap = S.ap || 0;
-  S.apB = S.apB || 0;
+  S.tu = S.tu || 0;
   S.scat = S.scat || 'todas';
   S.tvista = S.tvista || 'resumen';
   S.mi = S.mi || {};
@@ -56,8 +56,11 @@ const subir = () => nube ? nube.ref.set({ s: JSON.stringify(S), t: S._t || Date.
 const unir = (a, b) => { const o = { ...(b || {}) }; Object.keys(a || {}).forEach(k => { o[k] = !!(a[k] || o[k]); }); return o; };
 function fusiona(l, r) {
   const o = { ...l, ...r };
-  o.dh = unir(l.dh, r.dh);
-  o.mi = unir(l.mi, r.mi);
+  // el plan lo manda la copia con la versión más nueva; con la misma versión se suman los ticks
+  const nv = (l.pv || 0) >= (r.pv || 0) ? l : r, igual = (l.pv || 0) === (r.pv || 0);
+  o.pv = nv.pv; o.ini = nv.ini; o.fex = nv.fex;
+  o.dh = igual ? unir(l.dh, r.dh) : { ...(nv.dh || {}) };
+  o.mi = igual ? unir(l.mi, r.mi) : { ...(nv.mi || {}) };
   const vistos = new Set((r.hist || []).map(h => JSON.stringify(h)));
   o.hist = [...(r.hist || []), ...(l.hist || []).filter(h => !vistos.has(JSON.stringify(h)))];
   o.fallos = { B: { ...(l.fallos || {}).B, ...(r.fallos || {}).B }, A1: { ...(l.fallos || {}).A1, ...(r.fallos || {}).A1 } };
@@ -196,32 +199,45 @@ function vPlan() {
 }
 
 const selLic = () => `<div class="selector" role="group" aria-label="Elige el permiso"><button data-lic="B" aria-pressed="${S.lic === 'B'}"><b>B</b><span>Examen común</span></button><button data-lic="A1" aria-pressed="${S.lic === 'A1'}"><b>A1</b><span>Moto</span></button></div>`;
+/* ---------- temario único (los dos libros juntos, sin repetir) ---------- */
+const TU = window.TEMARIO || [];
+const tuSel = () => Math.max(0, Math.min(+S.tu || 0, TU.length - 1));
+const webTema = ([l, id]) => D.temas[l].find(x => x.id === id);
 function vTemario() {
-  const l = S.lic, libro = S.tvista === 'libro';
+  if (!TU.length) return '<p class="vacio">No se ha cargado el temario.</p>';
+  const i = tuSel(), t = TU[i], hayRes = t.res.length > 0, libro = S.tvista === 'libro' || !hayRes;
+  const grupo = (x, k) => k === 0 ? '<span class="grp">Para los dos exámenes</span>' : x.g === 'moto' && TU[k - 1].g !== 'moto' ? '<span class="grp">Solo moto (A1)</span>' : '';
   return `
-  <div class="cab"><div><h1>Temario ${l === 'B' ? 'del B' : 'del A1'}</h1><p>${l === 'B' ? 'Lo que entra en el examen común, que vale para el coche y para la moto, con los apuntes completos de tu libro.' : 'Lo específico de moto que entra en el examen del A1, con los apuntes completos de tu libro.'}</p><div class="cab-acc">${selLic()}</div></div>${l === 'B' ? postes('S-3', 'Información turística') : postes('R-405', 'Información turística')}</div>
-  <div class="chips" role="group" aria-label="Qué quieres ver"><button data-tvista="resumen" aria-pressed="${!libro}">Resumen para memorizar <span>${D.temas[l].length} temas</span></button><button data-tvista="libro" aria-pressed="${libro}">Apuntes del libro <span>${LBS[l].length} temas</span></button></div>
-  ${libro ? cuerpoLibro() : cuerpoResumen()}`;
-}
-function cuerpoResumen() {
-  const l = S.lic, ts = D.temas[l], i = Math.min(S.tema[l], ts.length - 1), t = ts[i];
-  const n = D.preg[l].filter(r => r[0] === t.id).length;
-  return `<div class="temario">
-    <nav class="indice" aria-label="Temas">${ts.map((x, k) => `<button data-tema="${k}" aria-current="${k === i}"><b>${k + 1}</b><span>${esc(x.t)}</span></button>`).join('')}</nav>
+  <div class="cab"><div><h1>Temario</h1><p>Lo que entra en tus dos exámenes, el común (B) y el de moto (A1), en un solo temario y sin repetir lo que traen los dos libros. Los tests siguen separados.</p></div>${postes('S-3', 'R-405')}</div>
+  <div class="chips" role="group" aria-label="Qué quieres ver"><button data-tvista="resumen" aria-pressed="${S.tvista !== 'libro'}">Lo esencial <span>para memorizar</span></button><button data-tvista="libro" aria-pressed="${S.tvista === 'libro'}">Apuntes completos <span>los dos libros</span></button></div>
+  <div class="buscar"><label for="q-ap">Buscar en todo el temario</label><input id="q-ap" type="search" placeholder="Por ejemplo: tasa, ITV, glorieta, casco…" autocomplete="off"></div>
+  <div id="res-ap"></div>
+  <div class="temario" id="temas-ap">
+    <nav class="indice" aria-label="Temas">${TU.map((x, k) => grupo(x, k) + `<button data-tu="${k}" aria-current="${k === i}"><b>${k + 1}</b><span>${esc(x.t)}</span></button>`).join('')}</nav>
     <article>
-      <span class="tema" style="color:var(--soft);font-weight:600">Tema ${i + 1} de ${ts.length}</span>
+      <span class="tema" style="color:var(--soft);font-weight:600">Tema ${i + 1} de ${TU.length} · ${t.g === 'moto' ? 'solo moto (A1)' : 'para los dos exámenes'}</span>
       <h2 style="margin-top:6px">${esc(t.t)}</h2>
-      <p style="color:var(--soft);margin-top:8px;max-width:65ch">${esc(t.r)}</p>
-      <div class="cifras">${t.c.map(c => `<div class="cifra"><b>${esc(c[0])}</b><span>${esc(c[1])}</span></div>`).join('')}</div>
-      <ul class="puntos">${t.p.map(p => `<li>${pto(p)}</li>`).join('')}</ul>
+      ${!hayRes && S.tvista !== 'libro' ? '<p class="nota" style="margin-top:10px">Este tema no tiene resumen: aquí tienes los apuntes completos.</p>' : ''}
+      ${libro ? cuerpoApuntes(t) : cuerpoEsencial(t)}
+      ${t.pr.length ? `<div class="practica">${t.pr.map((w, k) => { const l = w[0], x = webTema(w), n = D.preg[l].filter(r => r[0] === x.id).length; return `<button class="btn ${k ? 'sec' : ''}" data-pract="${l}:${D.temas[l].indexOf(x)}" ${n ? '' : 'disabled'}>Practicar ${l === 'B' ? 'del B' : 'del A1'}: ${esc(x.t)} (${n})</button>`; }).join('')}</div>` : ''}
       <div class="qnav">
-        <button class="btn sec" data-tema="${i - 1}" ${i === 0 ? 'disabled' : ''}>← Anterior</button>
-        <button class="btn" data-empezar="tema" data-t="${i}" ${n ? '' : 'disabled'}>Practicar este tema (${n})</button>
-        <button class="btn sec" data-tema="${i + 1}" ${i === ts.length - 1 ? 'disabled' : ''}>Siguiente →</button>
+        <button class="btn sec" data-tu="${i - 1}" ${i === 0 ? 'disabled' : ''}>← Anterior</button>
+        <button class="btn sec" data-tu="${i + 1}" ${i === TU.length - 1 ? 'disabled' : ''}>Siguiente →</button>
       </div>
-      <p class="nota">Resumen para memorizar. Si quieres la teoría completa, abre <button class="enlace" data-tvista="libro">Apuntes del libro</button>.</p>
+      <p class="nota">${libro ? 'Apuntes de tus dos libros, el «Manual abreviado Permiso B» y el «Manual CAR Permiso A1, A2 y A», juntos y sin lo repetido. Algún trozo de página no se veía en los vídeos; si echas algo en falta, búscalo en el libro.' : 'Resumen para memorizar. Si quieres la teoría completa, abre <button class="enlace" data-tvista="libro">Apuntes completos</button>.'}</p>
     </article>
   </div>`;
+}
+function cuerpoEsencial(t) {
+  return t.res.map(w => { const x = webTema(w); return `
+      ${t.res.length > 1 ? `<h3 class="sub">${esc(x.t)}</h3>` : ''}
+      <p style="color:var(--soft);margin-top:8px;max-width:65ch">${esc(x.r)}</p>
+      <div class="cifras">${x.c.map(c => `<div class="cifra"><b>${esc(c[0])}</b><span>${esc(c[1])}</span></div>`).join('')}</div>
+      <ul class="puntos">${x.p.map(p => `<li>${pto(p)}</li>`).join('')}</ul>`; }).join('');
+}
+function cuerpoApuntes(t) {
+  const lista = ps => `<ul class="puntos" style="margin-top:18px">${ps.map(p => `<li>${pto(p)}</li>`).join('')}</ul>`;
+  return (t.b.length ? lista(t.b) : '') + (t.a.length ? (t.b.length ? '<h3 class="sub">Lo que añade el libro de moto</h3>' : '') + lista(t.a) : '');
 }
 
 function vElegir() {
@@ -362,39 +378,15 @@ function vSenales() {
   <p class="nota">Dibujos simplificados de las señales para estudiar; en el examen pueden salir con otro estilo.</p>`;
 }
 
-const LBS = { B: window.LIBRO_B || [], A1: window.LIBRO || [] };
-const kAp = () => S.lic === 'B' ? 'apB' : 'ap';
 const marca = (txt, b) => { if (!b) return esc(txt); const re = new RegExp('(' + b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'); return esc(txt).replace(re, '<mark>$1</mark>'); };
 const sinTilde = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function resultados(b) {
   const nb = sinTilde(b.trim());
   if (nb.length < 3) return '';
-  const g = LBS[S.lic].map((t, k) => ({ t, k, p: t.p.filter(x => sinTilde(x).includes(nb)) })).filter(o => o.p.length);
+  const g = TU.map((t, k) => ({ t, k, p: [...t.b, ...t.a].filter(x => sinTilde(x).includes(nb)) })).filter(o => o.p.length);
   const total = g.reduce((a, o) => a + o.p.length, 0);
-  // resaltar respetando tildes: se marca el texto buscado tal cual si aparece
-  return `<p aria-live="polite" style="color:var(--soft)">${total ? total + (total === 1 ? ' resultado' : ' resultados') + ' para «' + esc(b.trim()) + '»' : 'No hay nada en los apuntes con «' + esc(b.trim()) + '».'}</p>` +
-    g.map(o => `<div class="grupo"><h3>Tema ${o.t.n}: ${esc(o.t.t)} <button class="btn sec" data-ap="${o.k}" style="min-height:36px;padding:4px 12px;font-size:14px;vertical-align:middle;margin-left:6px">Abrir tema</button></h3><ul class="puntos">${o.p.map(x => `<li>${marca(x, b.trim())}</li>`).join('')}</ul></div>`).join('');
-}
-function cuerpoLibro() {
-  const LB = LBS[S.lic];
-  if (!LB.length) return '<p class="vacio">No se han cargado los apuntes.</p>';
-  const i = Math.min(S[kAp()], LB.length - 1), t = LB[i];
-  return `
-  <div class="buscar"><label for="q-ap">Buscar en los apuntes del libro</label><input id="q-ap" type="search" placeholder="Por ejemplo: ${S.lic === 'B' ? 'tasa, ITV, glorieta, niebla…' : 'tasa, ITV, glorieta, casco…'}" autocomplete="off"></div>
-  <div id="res-ap"></div>
-  <div class="temario" id="temas-ap">
-    <nav class="indice" aria-label="Temas del libro">${LB.map((x, k) => `<button data-ap="${k}" aria-current="${k === i}"><b>${x.n}</b><span>${esc(x.t)}</span></button>`).join('')}</nav>
-    <article>
-      <span class="tema" style="color:var(--soft);font-weight:600">Tema ${t.n} de ${LB.length} del libro</span>
-      <h2 style="margin-top:6px">${esc(t.t)}${t.tag ? `<span class="etq">${esc(t.tag)}</span>` : ''}</h2>
-      <ul class="puntos" style="margin-top:22px">${t.p.map(p => `<li>${pto(p)}</li>`).join('')}</ul>
-      <div class="qnav">
-        <button class="btn sec" data-ap="${i - 1}" ${i === 0 ? 'disabled' : ''}>← Anterior</button>
-        <button class="btn sec" data-ap="${i + 1}" ${i === LB.length - 1 ? 'disabled' : ''}>Siguiente →</button>
-      </div>
-      <p class="nota">Resumido del vídeo del libro «${S.lic === 'B' ? 'Manual abreviado Permiso B' : 'Manual CAR Permiso A1, A2 y A'}». ${S.lic === 'B' ? 'Algún trozo de página lo tapaban los dedos' : 'Algunas páginas no salían en el vídeo'}; si echas algo en falta, búscalo en el libro.</p>
-    </article>
-  </div>`;
+  return `<p aria-live="polite" style="color:var(--soft)">${total ? total + (total === 1 ? ' resultado' : ' resultados') + ' para «' + esc(b.trim()) + '»' : 'No hay nada en el temario con «' + esc(b.trim()) + '».'}</p>` +
+    g.map(o => `<div class="grupo"><h3>Tema ${o.k + 1}: ${esc(o.t.t)} <button class="btn sec" data-tu="${o.k}" data-ver-libro style="min-height:36px;padding:4px 12px;font-size:14px;vertical-align:middle;margin-left:6px">Abrir tema</button></h3><ul class="puntos">${o.p.map(x => `<li>${marca(x, b.trim())}</li>`).join('')}</ul></div>`).join('');
 }
 
 /* ---------- render y eventos ---------- */
@@ -402,11 +394,11 @@ const vistas = { plan: vPlan, temario: vTemario, test: () => T ? (T.fin ? vResul
 let vistaAnt = '';
 function render() {
   let v = location.hash.slice(1);
-  if (v === 'apuntes') { S.lic = 'A1'; S.tvista = 'libro'; v = 'temario'; history.replaceState(null, '', '#temario'); }
+  if (v === 'apuntes') { S.tvista = 'libro'; v = 'temario'; history.replaceState(null, '', '#temario'); }
   if (v === 'fallos' || v === 'tus-fallos') { v = 'test'; history.replaceState(null, '', '#test'); }
   if (!vistas[v]) v = 'plan';
   if (T && T.lic !== S.lic && !T.fin && v === 'test') S.lic = T.lic;
-  document.documentElement.dataset.lic = v === 'temario' || v === 'test' ? S.lic : 'B';
+  document.documentElement.dataset.lic = v === 'test' ? S.lic : 'B';
   document.querySelectorAll('nav.tabs a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false'));
   document.querySelectorAll('.lic button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lic === S.lic));
   const nf = nFallos('B') + nFallos('A1'); $('#nfallos').textContent = nf || ''; $('#nfallos').style.display = nf ? '' : 'none';
@@ -457,15 +449,15 @@ document.addEventListener('click', e => {
     if (t.url) { window.open(t.url, '_blank', 'noopener'); return; }
     if (t.lic) S.lic = t.lic;
     if (t.tema !== undefined) S.tema[t.lic] = t.tema;
-    if (t.ap !== undefined) S[kAp()] = t.ap;
-    let go = t.go;
-    if (go === 'apuntes') { S.tvista = 'libro'; go = 'temario'; }
-    else if (go === 'temario') S.tvista = 'resumen';
+    if (t.u !== undefined) S.tu = t.u;
+    if (t.vista) S.tvista = t.vista;
+    const go = t.go;
     save();
     if (t.go === 'test' && t.modo) { T = null; empezar(t.modo, t.tema); return; }
     T = null; location.hash = go; render(); return;
   }
-  if (ds.ap !== undefined && !b.disabled) { S[kAp()] = +ds.ap; S.tvista = 'libro'; save(); if (location.hash !== '#temario') location.hash = 'temario'; else render(); const a = $('#temas-ap'); if (a) a.scrollIntoView(); return; }
+  if (ds.tu !== undefined && !b.disabled) { S.tu = +ds.tu; if ('verLibro' in ds) S.tvista = 'libro'; save(); if (location.hash !== '#temario') location.hash = 'temario'; else render(); const z = $('#temas-ap'); if (z) z.scrollIntoView(); return; }
+  if (ds.pract) { const [l, k] = ds.pract.split(':'); S.lic = l; T = null; empezar('tema', +k); return; }
   if (ds.tema !== undefined && !b.disabled) { S.tema[S.lic] = +ds.tema; save(); render(); window.scrollTo(0, 0); return; }
   if (ds.empezar) { const sel = $('#sel-tema'); empezar(ds.empezar, ds.t !== undefined ? ds.t : sel ? sel.value : S.tema[S.lic]); return; }
   if (ds.op !== undefined) { responder(+ds.op); return; }
