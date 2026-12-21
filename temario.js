@@ -727,6 +727,7 @@ window.TEMARIO = [
   ],
   "b": [
    "La conducción eficiente ahorra entre un 10 y un 25 % de combustible.",
+   "Para gastar menos: marchas largas a pocas vueltas, anticípate y mantén la velocidad, reduce con la marcha metida (al soltar el acelerador no gasta), apaga el motor si vas a estar parado más de un minuto, lleva bien la presión de los neumáticos y quita la baca o el cofre si no los usas.",
    "Arranca sin pisar el acelerador. Con gasolina sal enseguida; con diésel espera unos segundos.",
    "Usa la primera lo mínimo: cambia a segunda a los 2 segundos o 6 metros. Tercera desde 30 km/h, cuarta desde 40 y quinta desde 50 o 60.",
    "Cambia de marcha entre 2.000 y 2.500 rpm en gasolina y entre 1.500 y 2.000 en diésel. Ve con la marcha más larga posible.",
@@ -852,6 +853,7 @@ window.TEMARIO = [
    "Nivel de aceite: con la varilla, en llano, con el motor parado y frío. Tiene que estar entre el mínimo y el máximo.",
    "Cambio de aceite: en llano, con el motor caliente y parado. El aceite que añadas debe ser como el que lleva.",
    "Si se enciende el testigo de presión del aceite, para el motor cuanto antes.",
+   "Colores de los testigos del cuadro: rojo = peligro o avería grave, para en cuanto sea seguro; amarillo o naranja = aviso, llévalo pronto al taller; verde o azul = un sistema está funcionando (el azul, la luz de carretera). Temperatura en rojo: para y no abras el radiador en caliente. Batería: el alternador no carga. Neumático con «!»: presión baja. ABS: frenas, pero sin antibloqueo.",
    "Líquido refrigerante: míralo en el vaso de expansión con el motor parado y frío. Se cambia cada 2 años más o menos.",
    "Batería: bornes limpios y apretados. Las que llevan mantenimiento se rellenan con agua destilada; las precintadas, no.",
    "Ruedas motrices: las que reciben la fuerza del motor. Delanteras = tracción, traseras = propulsión, las cuatro = tracción total (4WD).",
