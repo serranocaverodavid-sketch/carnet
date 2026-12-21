@@ -118,6 +118,7 @@ function dibuja(f, g, m) {
     case 'sq': s = cuadro(g); break;
     case 'serv': s = `<rect x="3" y="3" width="94" height="94" rx="10" fill="${W}"/><rect x="7" y="7" width="86" height="86" rx="7" fill="${A}"/><rect x="17" y="15" width="66" height="60" rx="3" fill="${W}"/>` + at(glifo(g, K, W), 22, 17, .56); break;
     case 'panel': s = `<rect x="4" y="24" width="92" height="52" rx="6" fill="${W}" stroke="${K}" stroke-width="4"/>` + tx(g, 50, 60, 25, K); break;
+    case 'panelP': s = `<rect x="6" y="4" width="88" height="92" rx="8" fill="${W}" stroke="${K}" stroke-width="4"/>` + at(glifo(g, K, W), 12, 10, .76); break;
     case 'stop': s = `<polygon points="${octo(49)}" fill="${W}"/><polygon points="${octo(45)}" fill="${R}"/>` + tx('STOP', 50, 59, 25, W); break;
     case 'ceda': s = `<polygon points="2,9 98,9 50,97" fill="${W}"/><polygon points="8,13 92,13 50,90" fill="${R}"/><polygon points="22,20 78,20 50,72" fill="${W}"/>`; break;
     case 'prior': s = `<polygon points="50,2 98,50 50,98 2,50" fill="${W}" stroke="#555" stroke-width="1.5"/><polygon points="50,17 83,50 50,83 17,50" fill="${Y}"/>`; break;
@@ -161,6 +162,7 @@ function dibuja(f, g, m) {
 }
 
 const cats = [
+  { id: 'nuevas', t: 'Nuevas (2025)', d: 'Del catálogo nuevo (RD 465/2025), en vigor desde el 1 de julio de 2025 y ya en el examen. También se han redibujado otras sin cambiar su significado: paso a nivel sin barreras (tren moderno), pendientes (con flecha), peatones, niños, ciclistas y visibilidad reducida.' },
   { id: 'prioridad', t: 'Prioridad', d: 'STOP, ceda el paso y quién pasa primero en los estrechamientos.' },
   { id: 'peligro', t: 'Peligro', d: 'Triángulo con borde rojo: avisan de un peligro que viene más adelante.' },
   { id: 'prohibicion', t: 'Prohibición', d: 'Círculo con borde rojo: prohíben algo desde la señal.' },
@@ -324,6 +326,56 @@ const L = [
 ];
 
 P.peatonPaso = c => `<polygon points="50,6 92,84 8,84" fill="${c}"/>` + at(P.peaton(K), 28, 30, .5) + [16, 34, 52, 70].map(x => `<rect x="${x}" y="78" width="10" height="4" fill="${K}"/>`).join('');
+
+/* Señales nuevas del catálogo de 2025 (RD 465/2025): dibujos simplificados */
+P.patinete = c => `<circle cx="22" cy="78" r="10" fill="none" stroke="${c}" stroke-width="5"/><circle cx="80" cy="78" r="10" fill="none" stroke="${c}" stroke-width="5"/>` + ln('M32 74h38M32 74L26 14M14 14h22', c, 6);
+P.vmpBici = c => at(P.patinete(c), 28, 0, .46) + at(P.bici(c), 20, 44, .58);
+P.jabali = c => `<path d="M10 60q0-22 30-25 22-2 34 6l10 7 8 7-3 5-11-1-5 7v16h-7l-2-12H40l-2 12h-7l-1-14q-14-2-20-8z" fill="${c}"/>` + ln('M90 56l4 2', c, 3) + ln('M10 54l-6-6', c, 3);
+P.mayor = c => `<circle cx="36" cy="18" r="8" fill="${c}"/>` + ln('M37 29l-5 26M32 55l-7 31M32 55l7 31M36 33l12 16', c, 7) + ln('M48 48v40', c, 4);
+P.mayores = c => at(P.mayor(c), -6, 0, 1) + at(P.mayor(c), 34, 0, 1);
+P.invierno = (c, b) => `<circle cx="38" cy="54" r="32" fill="${c}"/><circle cx="38" cy="54" r="13" fill="${b}"/>` + [0, 45, 90, 135].map(a => `<line x1="38" y1="22" x2="38" y2="30" stroke="${b}" stroke-width="3" transform="rotate(${a} 38 54)"/>`).join('') + at(P.hielo(c), 66, 4, .32);
+P.desmontar = c => at(P.peaton(c), 26, 0, .95) + at(P.bici(c), -2, 44, .5);
+P.trenzado = (c, b) => ln('M30 62L68 20M70 62L32 20', c, 6) + `<polygon points="60,16 76,12 72,28" fill="${c}"/><polygon points="40,16 24,12 28,28" fill="${c}"/>` + at(P.cocheF(c, b), -6, 52, .5) + at(P.cocheF(c, b), 54, 52, .5);
+P.accesos = c => `<rect x="43" y="8" width="14" height="84" fill="${c}"/><rect x="16" y="28" width="30" height="9" fill="${c}"/><rect x="54" y="60" width="30" height="9" fill="${c}"/>`;
+P.ambiental = (c, b) => at(P.coche(c, b), -4, 10, .8) + [[74, 30], [82, 26], [90, 30], [78, 38], [86, 38], [82, 46], [90, 44]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="${c}"/>`).join('');
+P.coexist = (c, b) => at(P.coche(c, b), -2, -4, .46) + at(P.ciclista(c), 50, -2, .44) + at(P.peaton(c), -6, 42, .56) + at(P.peaton(c), 16, 62, .36) + `<circle cx="72" cy="72" r="20" fill="${R}"/><circle cx="72" cy="72" r="14" fill="${W}"/>` + tx('20', 72, 78, 16, K);
+P.avanzaMoto = c => at(P.moto(c), 0, 0, .44) + at(P.bici(c), 52, 4, .42) + `<rect x="4" y="52" width="92" height="5" fill="${c}"/>` + at(P.arriba(c), 30, 58, .42);
+P.vao = (c, b) => at(P.cocheF(c, b), 0, -4, 1) + tx('2+', 50, 58, 22, b) + at(P.arriba(c), 34, 68, .32);
+P.biciContra = c => ln('M70 92V24', c, 8) + `<polygon points="58,28 70,6 82,28" fill="${c}"/>` + ln('M30 8v62', c, 8) + `<polygon points="18,66 30,90 42,66" fill="${c}"/>` + `<circle cx="30" cy="34" r="17" fill="${A}" stroke="${c}" stroke-width="3"/>` + at(P.bici(c), 17, 21, .26);
+P.recarga = c => `<rect x="24" y="14" width="34" height="72" rx="4" fill="${V}"/>` + tx('EV', 41, 58, 20, W) + ln('M58 30h12v26q0 8 8 8', c, 4) + `<polygon points="72,8 62,24 70,24 64,38 78,20 70,20" fill="${c}"/>`;
+P.pNieve = c => tx('P', 50, 54, 58, c) + at(P.hielo(c), 32, 60, .36);
+P.lateral = (c, b) => at(P.coche(c, b), -6, 26, .5) + ln('M48 50h18', c, 3) + `<polygon points="44,50 50,45 50,55" fill="${c}"/><polygon points="70,50 64,45 64,55" fill="${c}"/>` + tx('1,5 m', 57, 40, 14, c) + at(P.ciclista(c), 66, 26, .36);
+P.camara = c => `<path d="M14 24l56 22-8 16-56-22z" fill="${c}"/><rect x="58" y="58" width="10" height="20" fill="${c}"/><rect x="40" y="74" width="40" height="8" fill="${c}"/>`;
+P.fotoRojo = c => `<rect x="8" y="14" width="24" height="70" rx="6" fill="${c}"/><circle cx="20" cy="30" r="8" fill="${R}"/><circle cx="20" cy="50" r="7" fill="${W}"/><circle cx="20" cy="68" r="7" fill="${W}"/>` + ln('M44 38q8 12 0 24M54 32q12 18 0 36M64 26q16 24 0 48', c, 4);
+P.multicarril = c => tx('MULTI-', 50, 22, 17, c) + tx('CARRIL', 50, 40, 17, c) + ln('M22 94L36 50M78 94L64 50M44 94l2-40M56 94l-2-40', c, 4);
+P.dosMasUno = c => tx('2+1', 50, 30, 26, c) + ln('M20 94L34 44M80 94L66 44M44 94q0-20 6-30t2-20M58 94l-2-50', c, 4);
+L.unshift(
+  ['nuevas', 'P-24a', 'Paso de animales en libertad (jabalíes)', 'Peligro: pueden cruzar jabalíes. Más cuidado al amanecer y al anochecer.', 'tri', 'jabali'],
+  ['nuevas', 'P-21b', 'Personas con necesidades motrices', 'Peligro: cerca hay personas mayores o con dificultad para andar (residencias, centros de salud…). Cruzan despacio.', 'tri', 'mayores'],
+  ['nuevas', 'P-1e', 'Tramo con accesos directos', 'Peligro: en el tramo hay accesos directos a la carretera desde los lados, por donde pueden entrar o salir vehículos.', 'tri', 'accesos'],
+  ['nuevas', 'P-35', 'Trenzado', 'Peligro: tramo corto en el que los que entran y los que salen tienen que cruzarse de carril.', 'tri', 'trenzado'],
+  ['nuevas', 'R-118', 'Entrada prohibida a vehículos de movilidad personal', 'No pueden entrar patinetes eléctricos ni otros VMP.', 'pro', 'patinete'],
+  ['nuevas', 'R-119', 'Entrada prohibida a ciclos y VMP', 'No pueden entrar ni bicis ni patinetes eléctricos.', 'pro', 'vmpBici'],
+  ['nuevas', 'R-120', 'Entrada prohibida según el distintivo ambiental', 'Solo pueden entrar los vehículos con la etiqueta ambiental que se indique (zonas de bajas emisiones).', 'pro', 'ambiental'],
+  ['nuevas', 'R-412b', 'Neumáticos de invierno', 'Obligatorio circular con neumáticos de invierno.', 'obl', 'invierno'],
+  ['nuevas', 'R-419', 'Camino obligatorio para tractores', 'Los tractores tienen que ir por ese camino.', 'obl', 'tractor'],
+  ['nuevas', 'R-420', 'Vía reservada y obligatoria para VMP', 'Vía solo para patinetes eléctricos y otros VMP, que deben usarla.', 'obl', 'patinete'],
+  ['nuevas', 'R-421', 'Vía reservada y obligatoria para ciclos y VMP', 'Vía solo para bicis y patinetes eléctricos, que deben usarla.', 'obl', 'vmpBici'],
+  ['nuevas', 'R-422', 'Desmontar y continuar a pie', 'Ciclistas y usuarios de patinete: bajaos y seguid andando.', 'obl', 'desmontar'],
+  ['nuevas', 'R-515', 'Fin de vía reservada para VMP', 'Se acaba la vía obligatoria para patinetes eléctricos.', 'obl', 'patinete', 'barra'],
+  ['nuevas', 'S-47', 'Zona de coexistencia', 'Coches, bicis y peatones comparten el espacio: los peatones tienen prioridad y la velocidad máxima es 20 km/h. Su fin es la S-48.', 'sq', 'coexist'],
+  ['nuevas', 'S-49', 'Avanza moto o bici', 'Zona delante de la línea de detención del semáforo donde motos y bicis pueden esperar por delante de los coches.', 'sq', 'avanzaMoto'],
+  ['nuevas', 'S-37', 'Vía reservada para VMP', 'Vía para patinetes eléctricos y otros VMP (S-38: para bicis y VMP; S-35: para bicis).', 'sq', 'patinete'],
+  ['nuevas', 'S-51b', 'Carril VAO', 'Carril para vehículos con alta ocupación: con el número de personas que indique la señal (2+ = dos o más).', 'sq', 'vao'],
+  ['nuevas', 'S-66', 'Carril bici en sentido opuesto', 'Las bicis pueden circular en sentido contrario por su carril en esa calle. Cuidado al girar.', 'sq', 'biciContra'],
+  ['nuevas', 'S-1b', 'Carretera multicarril', 'Carretera con más de un carril por sentido que no es autovía. Su fin es la S-2b.', 'panelP', 'multicarril'],
+  ['nuevas', 'S-1c', 'Carretera 2+1', 'Carretera de tres carriles: dos para un sentido y uno para el otro, que se van alternando para poder adelantar. Su fin es la S-2c.', 'panelP', 'dosMasUno'],
+  ['nuevas', 'S-105e', 'Estación de recarga eléctrica', 'Punto de recarga para vehículos eléctricos.', 'serv', 'recarga'],
+  ['nuevas', 'S-129', 'Estacionamiento de emergencia por nevadas', 'Lugar para dejar el vehículo si una nevada impide seguir.', 'sq', 'pNieve'],
+  ['nuevas', 'S-891', 'Distancia lateral al adelantar a ciclos', 'Panel: al adelantar a bicis o ciclomotores deja al menos 1,5 m de separación lateral.', 'panelP', 'lateral'],
+  ['nuevas', 'S-892', 'Vigilancia por medios automáticos', 'Panel: el tramo está vigilado con cámaras.', 'panelP', 'camara'],
+  ['nuevas', 'S-991c', 'Control de semáforo en rojo', 'Hay una cámara que multa a quien pasa con el semáforo en rojo (S-991d: control de STOP).', 'panelP', 'fotoRojo']
+);
 
 window.SEN = { cats, list: L.map(([c, k, n, d, f, g, m]) => ({ c, k, n, d, svg: dibuja(f, g, m) })) };
 }

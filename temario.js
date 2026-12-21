@@ -206,7 +206,9 @@ window.TEMARIO = [
    "No respetar a los agentes: 4 puntos.",
    "Agente con el brazo en vertical: se paran todos, salvo quien ya esté dentro del cruce. Brazos en horizontal: se paran los que vienen de las direcciones que cortan los brazos, y sigue valiendo aunque los baje si no cambia de posición.",
    "Desde el vehículo del agente: bandera ROJA = calzada cerrada, VERDE = abierta otra vez, AMARILLA = atención, peligro cerca. Brazo hacia abajo fijo = párate a la derecha.",
-   "Coche policial detrás de ti con luz roja o destellos hacia delante: párate a la derecha, delante de él, y sigue sus instrucciones por megafonía."
+   "Coche policial detrás de ti con luz roja o destellos hacia delante: párate a la derecha, delante de él, y sigue sus instrucciones por megafonía.",
+   "R-110: prohibida la entrada a vehículos que lleven más de 1.000 litros de productos que contaminan el agua. Para ellos, la R-415 marca la calzada obligatoria.",
+   "Catálogo nuevo de señales (en vigor desde el 1 de julio de 2025 y ya en el examen): patinetes y otros VMP (R-118, R-119, R-420, R-421), zona de coexistencia a 20 km/h (S-47), jabalíes (P-24a), personas con necesidades motrices (P-21b), neumáticos de invierno (R-412b), carretera 2+1 (S-1c), panel de 1,5 m al adelantar a ciclos (S-891)… Las tienes dibujadas en Señales, grupo «Nuevas (2025)»."
   ],
   "a": [
    "La señalización advierte e informa con antelación y ordena el comportamiento; tiene que ser clara, sencilla y uniforme.",
@@ -326,7 +328,9 @@ window.TEMARIO = [
    "Conductores jóvenes: el tráfico es la primera causa de muerte entre los 15 y los 29 años. Más riesgo de noche, en fin de semana, verano y Navidad, por velocidad, alcohol y exceso de confianza.",
    "Animales: los conduce un mayor de 18 años, por el arcén derecho.",
    "VMP (patinete): máximo 25 km/h. Prohibido en aceras, zonas peatonales, travesías, vías interurbanas, autopistas, autovías y túneles.",
-   "VMP: también pasa controles de alcohol y drogas, y no puede usar móvil ni auriculares. Lleva dos frenos independientes, timbre, reflectantes y luz de freno."
+   "VMP: también pasa controles de alcohol y drogas, y no puede usar móvil ni auriculares. Lleva dos frenos independientes, timbre, reflectantes y luz de freno.",
+   "Circulación saturada: los vehículos ocupan todos los carriles. Ajusta tu velocidad a la del de delante, guarda la distancia y no cambies de carril salvo para salir o girar. Nunca uses el arcén, ni para llegar a la salida. Ir más rápido por un carril que por otro no cuenta como adelantar.",
+   "Colores del estado del tráfico de la DGT: blanco = fluido; verde = intenso (condicionado); amarillo = retenciones de vez en cuando; rojo = saturado, con paradas largas; negro = carretera cortada."
   ],
   "a": [
    "Vía urbana: dentro de poblado (excepto travesías). Travesía: tramo de carretera que discurre por poblado. Vía interurbana: fuera de poblado.",
@@ -383,7 +387,9 @@ window.TEMARIO = [
    "Distancia de detención = reacción + frenado.",
    "Distancia de seguridad: la que te permite parar sin chocar con el de delante. No respetarla: 4 puntos.",
    "Fuera de poblado, si no vas a adelantar, deja además hueco para que te adelanten. Los de más de 3.500 kg o más de 10 m de largo: mínimo 50 m.",
-   "Ese hueco extra no hace falta: en poblado, donde está prohibido adelantar, con más de un carril por sentido o con tráfico saturado."
+   "Ese hueco extra no hace falta: en poblado, donde está prohibido adelantar, con más de un carril por sentido o con tráfico saturado.",
+   "Velocidades que mandan sobre las genéricas: las que marquen las señales, las que tenga un conductor por sus circunstancias personales y las de vehículos especiales o por su carga. Estos dos últimos casos llevan detrás la placa V-4 con la velocidad que no pueden pasar.",
+   "En túneles y pasos inferiores, si no vas a adelantar: 100 m o 4 segundos con el de delante. Los vehículos de más de 3.500 kg, 150 m o 6 segundos."
   ],
   "a": [
    "Velocidad: los límites se fijan por velocidad de diseño, grado de congestión, entorno... La energía acumulada crece con el cuadrado de la velocidad. Diferencias de velocidad entre vehículos → riesgo de alcance. Un atropello a 50 km/h tiene una probabilidad de muerte del 50 %; a partir de 80 km/h es prácticamente del 100 %. Subir de 120 a 140 km/h apenas eleva la velocidad media 20 km/h pero aumenta el consumo aprox. un 20 %. Respetar los límites reduce accidentes, atropellos, consumo y contaminación.",
@@ -492,7 +498,8 @@ window.TEMARIO = [
    "Un coche averiado solo lo puede remolcar una grúa.",
    "Parado en un túnel por un atasco: no te bajes, apaga el motor, luces de emergencia y de posición encendidas, y lejos del de delante.",
    "Incendio en un túnel: arrima el coche a la derecha, apaga el motor, deja las llaves puestas y las puertas sin bloquear, y sal en dirección contraria al fuego.",
-   "Coche parado en un paso a nivel: primero saca a los ocupantes, luego intenta dejar el paso libre y avisa."
+   "Coche parado en un paso a nivel: primero saca a los ocupantes, luego intenta dejar el paso libre y avisa.",
+   "Puertas: se sube y se baja por el lado más cercano al borde de la vía. No abras hasta que el coche esté parado del todo, ni sin mirar antes que no viene nadie, sobre todo motos y bicis."
   ],
   "a": [
    "Maniobras: variaciones sensibles de la posición en la calzada por decisión propia. Reglas antes de maniobrar: Retrovisor, Señalización, Maniobra (RSM) / PVO (posición, velocidad, observación). Básicas: incorporación, desplazamiento lateral, adelantamiento, parada y estacionamiento, cambio de dirección, cambio de sentido. NO son maniobras básicas: detenerse por la vía (semáforo, agente), seguir una curva o glorieta, marcha atrás (es complementaria).",
@@ -590,7 +597,9 @@ window.TEMARIO = [
    "Deben hacerse la prueba: cualquier usuario implicado en un accidente, quien comete una infracción, quien tiene síntomas y quien pase por un control preventivo. Negarse: 6 puntos.",
    "Alcohol: se sopla dos veces, con al menos 10 minutos entre las dos. Drogas: prueba de saliva, que dice si hay pero no cuánta.",
    "Puedes pedir un análisis de sangre para contrastar. Si sale positivo, lo pagas tú.",
-   "Si das positivo o te niegas, pueden inmovilizar el coche, salvo que otra persona se haga cargo en el caso del positivo."
+   "Si das positivo o te niegas, pueden inmovilizar el coche, salvo que otra persona se haga cargo en el caso del positivo.",
+   "El vehículo influye poco en los accidentes (entre un 4 y un 13 %, sobre todo por mal mantenimiento). Lo que más cuenta es el factor humano.",
+   "Las distracciones son el riesgo que más ha crecido: están detrás de uno de cada tres accidentes mortales, sobre todo en jóvenes de 18 a 25 años. Usar el móvil en la mano: 6 puntos y 200 €, también parado en un semáforo."
   ],
   "a": [
    "La moto exige más preparación física y psíquica. Factores que afectan al estado psicofísico: distracciones, fatiga y somnolencia, enfermedades y medicamentos, alcohol y drogas. Aumentan el tiempo de reacción.",
@@ -665,7 +674,9 @@ window.TEMARIO = [
    "i-Size (R129): la sillita se elige por la altura y el niño va en sentido contrario a la marcha hasta los 15 meses. ISOFIX es el anclaje.",
    "Conducción preventiva: visión, anticipación y control del espacio. Mira hasta donde estarás dentro de 20 segundos.",
    "Espejos: cada 5 a 10 segundos en ciudad o con tráfico denso, y cada 10 a 15 segundos en autopista o sin tráfico.",
-   "Distancia con el de delante: mínimo 2 segundos en ciudad y 3 en carretera. Añade segundos si llueve o hay poca visibilidad. Al detenerte en un atasco, deja 2 o 3 metros."
+   "Distancia con el de delante: mínimo 2 segundos en ciudad y 3 en carretera. Añade segundos si llueve o hay poca visibilidad. Al detenerte en un atasco, deja 2 o 3 metros.",
+   "La mayoría de los ADAS se pueden desconectar a mano. La caja negra (EDR), que guarda los datos de un choque, no se puede desconectar. El ISA no frena: avisa o quita potencia al motor.",
+   "Más ayudas: alerta de tráfico cruzado (RCTA), que al salir marcha atrás avisa de lo que viene por los lados (hasta unos 30 m); aviso de salida del vehículo, que avisa si vas a abrir la puerta y se acerca una bici; eCall, que llama solo al 112 si saltan los airbags o pulsas SOS. Los vehículos profesionales y de transporte público llevan alcoholímetro antiarranque."
   ],
   "a": []
  },
@@ -866,7 +877,8 @@ window.TEMARIO = [
    "Si solo cambias dos neumáticos, pon los nuevos en el eje trasero.",
    "Freno duro (hay que pisar más): pastillas gastadas. Pedal blando o esponjoso: aire en el circuito. Pedal que llega al fondo: pérdida de líquido.",
    "Si al frenar se va a un lado: presión desigual o frenos gastados de forma distinta. Después de un charco pierden eficacia porque están mojados.",
-   "Obligatorio llevar en un turismo: señal V-16, un chaleco reflectante y rueda de repuesto (o de uso temporal) con herramientas, o un sistema alternativo como el kit."
+   "Obligatorio llevar en un turismo: señal V-16, un chaleco reflectante y rueda de repuesto (o de uso temporal) con herramientas, o un sistema alternativo como el kit.",
+   "Neumáticos: el mínimo legal de dibujo es 1,6 mm, pero conviene cambiarlos hacia los 2 mm."
   ],
   "a": [
    "Mantenimiento periódico según el fabricante y una comprobación visual siempre antes de salir (en 5 minutos: estado general, neumáticos, niveles). Sustituir líquidos y lubricantes (freno, hidráulico, refrigerante, aceite) cuando lo diga el manual. Si los niveles están bajo el mínimo, no circular: reponer y localizar la pérdida. Tras una caída, revisar la moto antes de seguir. El nivel de refrigerante se comprueba con la moto en horizontal (caballete central) y el motor completamente frío y parado.",
