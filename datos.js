@@ -709,6 +709,39 @@ senales: [
 ]
 };
 
+// Tests de TuAutoescuela (app.tuautoescuela.net, la plataforma nueva). En «Permiso B → B por temas» hay 60 tests;
+// aquí van repartidos por los temas del temario único (posición 0 = tema 1). Cada test se puede hacer 5 veces como máximo.
+window.DATOS.tuauto = {
+  url: 'https://app.tuautoescuela.net/aula-virtual/nuevo-test',
+  temas: [
+    [['Conceptos básicos', [1]]],
+    [['Documentación', [37, 38, 39]]],
+    [['Colocación de señales', [25]], ['Agentes', [26]], ['Semáforos', [27, 28]], ['Señales verticales', [29, 30, 31, 32, 33, 34, 35]], ['Marcas viales', [36]]],
+    [['Utilización de carriles', [2, 3]], ['Otros carriles', [4]], ['Uso del arcén', [5]]],
+    [['Velocidad', [6, 7]], ['Distancia de seguridad', [8]]],
+    [['El conductor señaliza', [12]], ['Señales en los vehículos', [22]], ['Luces', [23, 24]]],
+    [['Incorporación', [13]], ['Adelantamiento', [14, 15]], ['Dirección y sentido', [16]], ['Marcha atrás', [17]], ['Inmovilizaciones', [18]], ['Emergencia o avería', [19]]],
+    [['Prioridad en intersecciones', [9]], ['Otras prioridades', [10]], ['Estrechamientos y paso a nivel', [11]]],
+    [['Accidentalidad', [40, 41]], ['Tiempo de reacción', [42]], ['Estado físico', [43, 44]], ['Alcohol', [45]], ['Drogas', [46]], ['Móvil y GPS', [47]]],
+    [['Seguridad activa', [48]], ['Seguridad pasiva', [49, 50]], ['Sistemas ADAS', [60]]],
+    [['Transporte de personas', [20]], ['Transporte de mercancías', [21]]],
+    [['Clima adverso', [54]], ['Técnicas de conducción', [56]], ['Consumo y contaminación', [57]]],
+    [['Primeros auxilios', [55]]],
+    [['El turismo', [51]], ['Información del vehículo', [58, 59]]],
+    [['La motocicleta', [52]]],
+    [['Vestuario de moto', [53]]],
+    []
+  ]
+};
+// «1», «2 y 3», «29 a 35», «13 a 19 y 25»
+window.DATOS.rangos = function (ns) {
+  ns = [...ns].sort((a, b) => a - b);
+  const g = [];
+  for (const n of ns) { const u = g[g.length - 1]; if (u && n === u[1] + 1) u[1] = n; else g.push([n, n]); }
+  const p = g.flatMap(([a, b]) => a === b ? [String(a)] : b === a + 1 ? [String(a), String(b)] : [a + ' a ' + b]);
+  return p.length > 1 ? p.slice(0, -1).join(', ') + ' y ' + p[p.length - 1] : p[0];
+};
+
 // Plan de estudio con el temario único: 21 dic - 11 ene (examen el 12 de enero)
 // 10 días para estudiar todo el temario, 9 de repaso con los tests del B y de la autoescuela y 3 de tests completos
 (function () {
@@ -728,7 +761,9 @@ senales: [
   const evalua = { txt: 'En carnetcnae.com, haz un «Evalúate» (meta: 0 o 1 fallos)', url: CN, go: 'test' };
   const examinate = { txt: 'En carnetcnae.com, haz un «Prueba examinarte»', url: CN, go: 'test' };
   const errores = { txt: 'En carnetcnae.com, haz el test de errores', url: CN, go: 'test' };
-  const tuauto = { txt: 'En tuautoescuela.es, haz un test de examen', url: 'http://www.tuautoescuela.es', go: 'test' };
+  const TA = window.DATOS.tuauto;
+  const ta = txt => ({ txt: 'En TuAutoescuela, ' + txt, url: TA.url, go: 'test' });
+  const taU = (...us) => { const ns = us.flatMap(u => TA.temas[u - 1].flatMap(x => x[1])); return ta('Permiso B → B por temas: ' + (ns.length > 1 ? 'tests ' : 'test ') + window.DATOS.rangos(ns)); };
   const dia = (t, ...ts) => ({ t, tareas: ts.flat() });
   window.DATOS.plan = [
     // ---- 10 días: todo el temario (los dos libros juntos) ----
@@ -741,20 +776,20 @@ senales: [
     dia('Estudio · alcohol, pasajeros y carga', tema(9), tema(11)),                       // dom 27
     dia('Estudio · conducción segura y mantenimiento', tema(12), tema(14)),               // lun 28
     dia('Estudio · accidentes y la moto', tema(13), tema(15)),                            // mar 29
-    dia('Estudio · equipamiento, técnicas y simulacro de moto', tema(16), tema(17), sim('A1')), // mié 30
+    dia('Estudio · equipamiento, técnicas y simulacro de moto', tema(16), tema(17), sim('A1'), ta('A1/A2: tests 1 y 2')), // mié 30
     // ---- 9 días de repaso del B: lo esencial, sus preguntas y los tests de la autoescuela ----
-    dia('Repaso B · permisos y papeles (Nochevieja)', ese(2), praB('perm'), cn(1)),       // jue 31
-    dia('Repaso B · señales (Año Nuevo)', ese(3), praB('sen'), cn(2)),                    // vie 1 ene
-    dia('Repaso B · la vía y autopistas', ese(4), praB('aut'), cn('3 y el 4')),           // sáb 2
-    dia('Repaso B · velocidad y luces', ese(5), ese(6), praB('vel'), praB('luz'), cn(5), cn(6)), // dom 3
-    dia('Repaso B · maniobras y estacionamiento', ese(7), praB('man'), praB('par'), cn(7)),     // lun 4
-    dia('Repaso B · prioridad y alcohol', ese(8), ese(9), praB('prio'), praB('alc'), cn(8), cn(9)), // mar 5
-    dia('Repaso B · seguridad (Reyes)', ese(10), praB('pas'), cn('10 y el 11')),          // mié 6
-    dia('Repaso B · accidentes y simulacro', ese(13), praB('acc'), praB('veh'), cn(12), sim('B')), // jue 7
-    dia('Repaso de moto y fallos', ese(15), ese(16), ese(17), fal('A1'), fal('B')),       // vie 8
+    dia('Repaso B · permisos y papeles (Nochevieja)', ese(2), praB('perm'), cn(1), taU(2)),       // jue 31
+    dia('Repaso B · señales (Año Nuevo)', ese(3), praB('sen'), cn(2), taU(3)),                    // vie 1 ene
+    dia('Repaso B · la vía y autopistas', ese(4), praB('aut'), cn('3 y el 4'), taU(1, 4)),           // sáb 2
+    dia('Repaso B · velocidad y luces', ese(5), ese(6), praB('vel'), praB('luz'), cn(5), cn(6), taU(5, 6)), // dom 3
+    dia('Repaso B · maniobras y estacionamiento', ese(7), praB('man'), praB('par'), cn(7), taU(7)),     // lun 4
+    dia('Repaso B · prioridad y alcohol', ese(8), ese(9), praB('prio'), praB('alc'), cn(8), cn(9), taU(8, 9)), // mar 5
+    dia('Repaso B · seguridad (Reyes)', ese(10), praB('pas'), cn('10 y el 11'), taU(10, 11)),          // mié 6
+    dia('Repaso B · accidentes y simulacro', ese(13), praB('acc'), praB('veh'), cn(12), taU(12, 13, 14), sim('B')), // jue 7
+    dia('Repaso de moto y fallos', ese(15), ese(16), ese(17), taU(15, 16), ta('A1/A2: tests 3 a 6'), fal('A1'), fal('B')),       // vie 8
     // ---- 3 días de tests completos y últimas pinceladas ----
-    dia('Tests completos · 1', sim('B'), sim('A1'), fal('B'), fal('A1'), evalua),         // sáb 9
-    dia('Tests completos · 2', sim('B'), sim('A1'), examinate, tuauto, errores),          // dom 10
-    dia('Últimas pinceladas y a dormir pronto', fal('B'), fal('A1'), sen, ese(2), ese(5)) // lun 11
+    dia('Tests completos · 1', sim('B'), sim('A1'), fal('B'), fal('A1'), evalua, ta('Permiso B → B Examen: tests 1 y 2'), ta('A1/A2: tests 7 y 8')),         // sáb 9
+    dia('Tests completos · 2', sim('B'), sim('A1'), examinate, errores, ta('Permiso B → B Examen: tests 3 y 4'), ta('A1/A2: tests 9 y 10')),          // dom 10
+    dia('Últimas pinceladas y a dormir pronto', fal('B'), fal('A1'), sen, ese(2), ese(5), ta('Permiso B → B Novedades 1 octubre: tests 1 a 3')) // lun 11
   ];
 })();

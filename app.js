@@ -220,6 +220,7 @@ function vTemario() {
       ${!hayRes && S.tvista !== 'libro' ? '<p class="nota" style="margin-top:10px">Este tema no tiene resumen: aquí tienes los apuntes completos.</p>' : ''}
       ${libro ? cuerpoApuntes(t) : cuerpoEsencial(t)}
       ${t.pr.length ? `<div class="practica">${t.pr.map((w, k) => { const l = w[0], x = webTema(w), n = D.preg[l].filter(r => r[0] === x.id).length; return `<button class="btn ${k ? 'sec' : ''}" data-pract="${l}:${D.temas[l].indexOf(x)}" ${n ? '' : 'disabled'}>Practicar ${l === 'B' ? 'del B' : 'del A1'}: ${esc(x.t)} (${n})</button>`; }).join('')}</div>` : ''}
+      ${cajaAutoescuela(i)}
       <div class="qnav">
         <button class="btn sec" data-tu="${i - 1}" ${i === 0 ? 'disabled' : ''}>← Anterior</button>
         <button class="btn sec" data-tu="${i + 1}" ${i === TU.length - 1 ? 'disabled' : ''}>Siguiente →</button>
@@ -227,6 +228,18 @@ function vTemario() {
       <p class="nota">${libro ? 'Apuntes de tus dos libros, el «Manual abreviado Permiso B» y el «Manual CAR Permiso A1, A2 y A», juntos y sin lo repetido. Algún trozo de página no se veía en los vídeos; si echas algo en falta, búscalo en el libro.' : 'Resumen para memorizar. Si quieres la teoría completa, abre <button class="enlace" data-tvista="libro">Apuntes completos</button>.'}</p>
     </article>
   </div>`;
+}
+function cajaAutoescuela(i) {
+  const TA = D.tuauto; if (!TA) return '';
+  const xs = TA.temas[i] || [], moto = TU[i].g === 'moto';
+  const lin = xs.map(([n, ns]) => `<li><b>${ns.length > 1 ? 'Tests' : 'Test'} ${D.rangos(ns)}</b> · ${esc(n)}</li>`).join('');
+  return `<div class="autoesc">
+        <h3>Este tema en TuAutoescuela</h3>
+        ${xs.length ? `<p>En <b>Permiso B → B por temas</b>:</p><ul>${lin}</ul>` : ''}
+        ${moto ? `<p>${xs.length ? 'Y para moto' : 'Para moto no hay tests por temas'}: haz los de <b>A1/A2</b> (50 tests tipo examen).</p>` : ''}
+        <p class="peq">Cada test se puede hacer 5 veces como máximo: primero estudia el tema y luego haz el test.</p>
+        <a class="btn sec" href="${TA.url}" target="_blank" rel="noopener">Abrir TuAutoescuela</a>
+      </div>`;
 }
 function cuerpoEsencial(t) {
   return t.res.map(w => { const x = webTema(w); return `
@@ -251,6 +264,11 @@ function vElegir() {
       <select id="sel-tema">${ts.map((t, k) => `<option value="${k}" ${k === S.tema[l] ? 'selected' : ''}>${k + 1}. ${esc(t.t)} (${D.preg[l].filter(r => r[0] === t.id).length})</option>`).join('')}<option value="all">Todos los temas mezclados</option></select>
       <button class="btn" data-empezar="tema">Practicar</button></div>
     <div class="panel modo"><span class="ico">${ico(ICO.repaso)}</span><h3>Mis fallos</h3><p>${nFallos(l) ? `Tienes ${nFallos(l)} preguntas por repasar. Cada una sale de la lista cuando la aciertas 2 veces.` : 'Aún no tienes fallos guardados en este permiso.'}</p><button class="btn" data-empezar="fallos" ${nFallos(l) ? '' : 'disabled'}>Repasar fallos</button>${nFallos(l) ? '<button class="enlace" data-irfallos>Ver la lista</button>' : ''}</div>
+  </div>
+  <h2 style="margin-top:36px">Tests de tu autoescuela</h2>
+  <div class="modos">
+    <div class="panel modo"><span class="ico">${ico(ICO.capas)}</span><h3>carnetcnae.com</h3><p>La principal. Sigue los temas del libro. Orden: tests de temas, luego «Evalúate» (meta: 0 o 1 fallos), luego «Prueba examinarte» y, de vez en cuando, el test de errores.</p><a class="btn" href="https://www.carnetcnae.com" target="_blank" rel="noopener">Abrir carnetcnae</a></div>
+    <div class="panel modo"><span class="ico">${ico(ICO.reloj)}</span><h3>TuAutoescuela</h3><p>De apoyo. ${l === 'B' ? 'En Permiso B: 60 tests por temas, 100 de examen, 50 intensivos y 3 de novedades.' : 'En A1/A2: 50 tests tipo examen.'} Cada test se puede hacer 5 veces como máximo. En cada tema del Temario te digo cuáles tocan.</p><a class="btn" href="${D.tuauto.url}" target="_blank" rel="noopener">Abrir TuAutoescuela</a></div>
   </div>
   <h2 style="margin-top:36px">Últimos tests</h2>
   ${h.length ? `<div class="scroll"><table class="hist"><thead><tr><th>Fecha</th><th>Tipo</th><th class="r">Aciertos</th><th>Resultado</th></tr></thead><tbody>${h.map(x => `<tr><td>${corta(x.f)}</td><td>${esc(x.modo)}</td><td class="r">${x.ok}/${x.n}</td><td>${x.modo === 'Simulacro' ? `<span class="tag ${x.n - x.ok > L.max ? 'no' : ''}">${x.n - x.ok > L.max ? 'Suspenso' : 'Aprobado'}</span>` : Math.round(x.ok / x.n * 100) + ' %'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="vacio">Cuando hagas un test, aparecerá aquí.</p>'}
