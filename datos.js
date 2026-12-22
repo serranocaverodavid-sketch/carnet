@@ -801,7 +801,7 @@ window.DATOS.rangos = function (ns) {
 
 // Plan de estudio con el temario único: 21 dic - 11 ene (examen el 12 de enero)
 // Solo temario, señales y tests de la autoescuela (carnetcnae y TuAutoescuela): el usuario no quiere los tests de la web
-// 10 días para estudiar todo el temario, 9 de repaso del B y 3 de tests completos
+// 10 días para estudiar todo el temario, 9 de repaso y 3 de tests completos
 (function () {
   const TU = window.TEMARIO || [];
   const CN = 'https://www.carnetcnae.com';
@@ -820,31 +820,34 @@ window.DATOS.rangos = function (ns) {
   // estudiar un tema: leer los apuntes y hacer sus tests de TuAutoescuela
   const tema = n => TA.temas[n - 1].length ? [est(n), taU(n)] : [est(n)];
   const dia = (t, ...ts) => ({ t, tareas: ts.flat() });
+  const nuevas = { txt: 'En carnetcnae.com, haz el apartado «Nuevas señales»', url: CN, go: 'test' };
+  const ultErr = ta('haz el «Test últimos errores»');
+  const intens = (a, b) => ta('Permiso B → B Intensivo: tests ' + a + ' a ' + b);
   window.DATOS.plan = [
-    // ---- 10 días: todo el temario y los tests por temas de TuAutoescuela ----
+    // ---- 10 días: todo el temario con los tests por temas de TuAutoescuela ----
     dia('Estudio · conceptos, permisos y papeles', tema(1), tema(2)),                     // lun 21 dic
-    dia('Estudio · señales', tema(3), sen),                                               // mar 22
+    dia('Estudio · señales (con las nuevas de 2025)', tema(3), sen, nuevas),              // mar 22
     dia('Estudio · la vía y la velocidad', tema(4), tema(5)),                             // mié 23
-    dia('Estudio · luces (Nochebuena, tema corto)', tema(6)),                             // jue 24
-    dia('Estudio · prioridad (Navidad, tema corto)', tema(8)),                            // vie 25
+    dia('Estudio · luces (Nochebuena, tema corto)', tema(6), bex(1, 2)),                  // jue 24
+    dia('Estudio · prioridad (Navidad, tema corto)', tema(8), bex(3, 4)),                 // vie 25
     dia('Estudio · maniobras y seguridad', tema(7), tema(10)),                            // sáb 26
     dia('Estudio · alcohol, pasajeros y carga', tema(9), tema(11)),                       // dom 27
     dia('Estudio · conducción segura y mantenimiento', tema(12), tema(14)),               // lun 28
     dia('Estudio · accidentes y la moto', tema(13), tema(15), moto(1, 2)),                // mar 29
     dia('Estudio · equipamiento y técnicas de moto', tema(16), tema(17), moto(3, 6)),     // mié 30
-    // ---- 9 días de repaso del B: lo esencial, carnetcnae y B Examen de TuAutoescuela ----
-    dia('Repaso B · permisos y papeles (Nochevieja)', ese(2), cn(1), bex(1, 2)),          // jue 31
-    dia('Repaso B · señales (Año Nuevo)', ese(3), sen, cn(2), bex(3, 4)),                 // vie 1 ene
-    dia('Repaso B · la vía y autopistas', ese(4), cn('3 y el 4'), bex(5, 6)),             // sáb 2
-    dia('Repaso B · velocidad y luces', ese(5), ese(6), cn(5), cn(6), bex(7, 8)),         // dom 3
-    dia('Repaso B · maniobras y estacionamiento', ese(7), cn(7), bex(9, 10)),             // lun 4
-    dia('Repaso B · prioridad y alcohol', ese(8), ese(9), cn(8), cn(9), bex(11, 12)),     // mar 5
-    dia('Repaso B · seguridad (Reyes)', ese(10), cn('10 y el 11'), bex(13, 14)),          // mié 6
-    dia('Repaso B · accidentes', ese(13), cn(12), bex(15, 16), errores),                  // jue 7
-    dia('Repaso de moto y errores', ese(15), ese(16), ese(17), moto(7, 10), ta('haz el «Test últimos errores»')), // vie 8
+    // ---- 9 días de repaso: lo esencial, carnetcnae, B Examen y A1/A2 de TuAutoescuela ----
+    dia('Repaso · permisos y papeles (Nochevieja)', ese(2), cn(1), bex(5, 8), moto(7, 8)),            // jue 31
+    dia('Repaso · señales (Año Nuevo)', ese(3), sen, cn(2), bex(9, 12), moto(9, 10)),                 // vie 1 ene
+    dia('Repaso · la vía y autopistas', ese(4), cn('3 y el 4'), bex(13, 16), moto(11, 12)),           // sáb 2
+    dia('Repaso · velocidad y luces', ese(5), ese(6), cn(5), cn(6), bex(17, 20), moto(13, 14)),       // dom 3
+    dia('Repaso · maniobras y estacionamiento', ese(7), cn(7), bex(21, 24), moto(15, 16)),            // lun 4
+    dia('Repaso · prioridad y alcohol', ese(8), ese(9), cn(8), cn(9), bex(25, 28), moto(17, 18)),     // mar 5
+    dia('Repaso · seguridad (Reyes)', ese(10), cn('10 y el 11'), bex(29, 32), moto(19, 20)),          // mié 6
+    dia('Repaso · accidentes', ese(13), cn(12), bex(33, 36), moto(21, 22), errores),                  // jue 7
+    dia('Repaso · moto y errores', ese(15), ese(16), ese(17), moto(23, 28), ultErr),                  // vie 8
     // ---- 3 días de tests completos y últimas pinceladas ----
-    dia('Tests completos · 1', evalua, bex(17, 20), moto(11, 14)),                        // sáb 9
-    dia('Tests completos · 2', examinate, errores, bex(21, 24), moto(15, 18)),            // dom 10
-    dia('Últimas pinceladas y a dormir pronto', sen, ese(2), ese(5), ta('Permiso B → B Novedades 1 octubre: tests 1 a 3'), moto(19, 20)) // lun 11
+    dia('Tests completos · 1', evalua, bex(37, 44), moto(29, 34), ultErr),                            // sáb 9
+    dia('Tests completos · 2', examinate, errores, bex(45, 50), intens(1, 2), moto(35, 40)),          // dom 10
+    dia('Últimas pinceladas y a dormir pronto', sen, nuevas, ese(2), ese(5), ta('Permiso B → B Novedades 1 octubre: tests 1 a 3'), moto(41, 44), ultErr) // lun 11
   ];
 })();

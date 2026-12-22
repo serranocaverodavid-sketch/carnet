@@ -14,11 +14,11 @@ let S = {};
 try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
 function normaliza() {
   S.lic = S.lic || 'B';
-  // plan del 21 dic al 11 ene con el temario único. Versión 4: sin los tests de la web, solo los de la autoescuela.
-  // De la 3 a la 4 se guardan las fechas y los días completados; los ticks se rehacen porque cambian las misiones
+  // plan del 21 dic al 11 ene con el temario único. Versión 5: sin los tests de la web, solo los de la autoescuela.
+  // De la 3 o la 4 a la 5 se guardan las fechas y los días completados; los ticks se rehacen porque cambian las misiones
   ['done', 'hecho', 'start', 'exam', 'dd', 'm', 'ap', 'apB'].forEach(k => delete S[k]);
-  if (S.pv === 3) { S.pv = 4; S.mi = {}; S.dh = S.dh || {}; Object.keys(S.dh).forEach(d => { if (S.dh[d] && D.plan[d - 1]) D.plan[d - 1].tareas.forEach((_, i) => { S.mi[d + ':' + i] = true; }); }); }
-  if (S.pv !== 4) { S.pv = 4; S.ini = '2026-12-21'; S.fex = '2027-01-12'; S.mi = {}; S.dh = {}; }
+  if (S.pv === 3 || S.pv === 4) { S.pv = 5; S.mi = {}; S.dh = S.dh || {}; Object.keys(S.dh).forEach(d => { if (S.dh[d] && D.plan[d - 1]) D.plan[d - 1].tareas.forEach((_, i) => { S.mi[d + ':' + i] = true; }); }); }
+  if (S.pv !== 5) { S.pv = 5; S.ini = '2026-12-21'; S.fex = '2027-01-12'; S.mi = {}; S.dh = {}; }
   S.dh = S.dh || {};
   S.fallos = S.fallos || { B: {}, A1: {} };
   S.hist = S.hist || [];
@@ -260,8 +260,9 @@ function vElegir() {
   <h2 style="margin-top:36px">Orden recomendado</h2>
   <ol class="puntos" style="margin-top:12px">
     <li><strong>Mientras estudias un tema:</strong> sus tests de B por temas en TuAutoescuela.</li>
-    <li><strong>En el repaso:</strong> los tests de carnetcnae y los de B Examen de TuAutoescuela.</li>
-    <li><strong>Los últimos días:</strong> «Evalúate» y «Prueba examinarte» de carnetcnae, los tests de errores y los A1/A2 que te queden.</li>
+    <li><strong>En el repaso:</strong> los tests de carnetcnae, 4 de B Examen al día y 2 de A1/A2 para la moto.</li>
+    <li><strong>Los últimos días:</strong> «Evalúate» y «Prueba examinarte» de carnetcnae, los tests de errores de las dos webs y más B Examen y A1/A2.</li>
+    <li><strong>Si fallas una pregunta:</strong> búscala en el Temario con el buscador y léete ese punto.</li>
   </ol>`;
 }
 
