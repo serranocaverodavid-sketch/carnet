@@ -14,9 +14,11 @@ let S = {};
 try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
 function normaliza() {
   S.lic = S.lic || 'B';
-  // plan del 21 dic al 11 ene con el temario único (versión 3): al cambiar de versión se reinician fechas y ticks
+  // plan del 21 dic al 11 ene con el temario único. Versión 4: sin los tests de la web, solo los de la autoescuela.
+  // De la 3 a la 4 se guardan las fechas y los días completados; los ticks se rehacen porque cambian las misiones
   ['done', 'hecho', 'start', 'exam', 'dd', 'm', 'ap', 'apB'].forEach(k => delete S[k]);
-  if (S.pv !== 3) { S.pv = 3; S.ini = '2026-12-21'; S.fex = '2027-01-12'; S.mi = {}; S.dh = {}; }
+  if (S.pv === 3) { S.pv = 4; S.mi = {}; S.dh = S.dh || {}; Object.keys(S.dh).forEach(d => { if (S.dh[d] && D.plan[d - 1]) D.plan[d - 1].tareas.forEach((_, i) => { S.mi[d + ':' + i] = true; }); }); }
+  if (S.pv !== 4) { S.pv = 4; S.ini = '2026-12-21'; S.fex = '2027-01-12'; S.mi = {}; S.dh = {}; }
   S.dh = S.dh || {};
   S.fallos = S.fallos || { B: {}, A1: {} };
   S.hist = S.hist || [];
@@ -119,13 +121,8 @@ async function botonCuenta() {
   catch (e) { if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) firebase.auth().signInWithRedirect(p); else if (e && e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') alert('No se ha podido iniciar sesión: ' + (e.message || e.code)); }
 }
 
-let T = null;      // test en curso
-let tick = null;   // reloj del examen
 
-const q = id => { const [l, i] = id.split(':'); const r = D.preg[l][+i]; return { id, lic: l, tema: r[0], txt: r[1], ops: r[2], ok: r[3], exp: r[4] }; };
 const temaNom = (l, id) => (D.temas[l].find(t => t.id === id) || { t: '' }).t;
-const ids = (l, f) => D.preg[l].map((r, i) => l + ':' + i).filter(id => !f || f(q(id)));
-const nFallos = l => Object.keys(S.fallos[l]).length;
 const N = D.plan.length;
 const diaHoy = () => Math.min(N, Math.max(1, dias(S.ini, hoy()) + 1));
 
@@ -151,8 +148,7 @@ const larga = s => fecha(s).toLocaleDateString('es-ES', { weekday: 'long', day: 
 function vPlan() {
   const d = diaHoy(), sel = diaSel || d, quedan = dias(hoy(), S.fex);
   const hechos = Object.keys(S.dh).filter(k => S.dh[k] && k <= N).length;
-  const ultimos = S.hist.slice(-5);
-  const media = ultimos.length ? Math.round(ultimos.reduce((a, h) => a + h.ok / h.n, 0) / ultimos.length * 100) : null;
+  const misTotal = D.plan.reduce((a, p) => a + p.tareas.length, 0), misHechas = D.plan.reduce((a, p, k) => a + p.tareas.filter((_, i) => hechoT(k + 1, i)).length, 0);
   const carriles = Array.from({ length: Math.ceil(N / 8) }, (_, c) => `<div class="lane">${Array.from({ length: Math.min(8, N - c * 8) }, (_, k) => {
     const n = c * 8 + k + 1, cls = (S.dh[n] ? 'ok' : n === d ? 'hoy' : n > d ? 'fut' : '') + (n === sel ? ' sel' : '');
     return `<button class="hito ${cls}" data-ver="${n}" aria-pressed="${n === sel}" aria-label="Día ${n}: ${esc(D.plan[n - 1].t)}${S.dh[n] ? ', hecho' : ''}"><small>${corta(sumar(S.ini, n - 1))}</small><span>${S.dh[n] ? '✓' : n}</span></button>`;
@@ -186,9 +182,7 @@ function vPlan() {
       <h2>Tu progreso</h2>
       <div class="kpis">
         <div class="kpi"><b>${hechos}/${N}</b><span>días completados</span></div>
-        <div class="kpi"><b>${S.hist.length}</b><span>tests hechos</span></div>
-        <div class="kpi"><b>${media === null ? '—' : media + ' %'}</b><span>acierto (últimos 5)</span></div>
-        <div class="kpi"><b>${nFallos('B') + nFallos('A1')}</b><span>preguntas por repasar</span></div>
+        <div class="kpi"><b>${misHechas}/${misTotal}</b><span>misiones hechas</span></div>
       </div>
       <div class="fechas">
         <label for="f-start">El plan empieza el<input type="date" id="f-start" value="${S.ini}"></label>
@@ -198,7 +192,6 @@ function vPlan() {
   </div>`;
 }
 
-const selLic = () => `<div class="selector" role="group" aria-label="Elige el permiso"><button data-lic="B" aria-pressed="${S.lic === 'B'}"><b>B</b><span>Examen común</span></button><button data-lic="A1" aria-pressed="${S.lic === 'A1'}"><b>A1</b><span>Moto</span></button></div>`;
 /* ---------- temario único (los dos libros juntos, sin repetir) ---------- */
 const TU = window.TEMARIO || [];
 const tuSel = () => Math.max(0, Math.min(+S.tu || 0, TU.length - 1));
@@ -208,7 +201,7 @@ function vTemario() {
   const i = tuSel(), t = TU[i], hayRes = t.res.length > 0, libro = S.tvista === 'libro' || !hayRes;
   const grupo = (x, k) => k === 0 ? '<span class="grp">Para los dos exámenes</span>' : x.g === 'moto' && TU[k - 1].g !== 'moto' ? '<span class="grp">Solo moto (A1)</span>' : '';
   return `
-  <div class="cab"><div><h1>Temario</h1><p>Lo que entra en tus dos exámenes, el común (B) y el de moto (A1), en un solo temario y sin repetir lo que traen los dos libros. Los tests siguen separados.</p></div>${postes('S-3', 'R-405')}</div>
+  <div class="cab"><div><h1>Temario</h1><p>Lo que entra en tus dos exámenes, el común (B) y el de moto (A1), en un solo temario y sin repetir lo que traen los dos libros. Los tests de cada tema los haces en TuAutoescuela: te digo cuáles abajo.</p></div>${postes('S-3', 'R-405')}</div>
   <div class="chips" role="group" aria-label="Qué quieres ver"><button data-tvista="resumen" aria-pressed="${S.tvista !== 'libro'}">Lo esencial <span>para memorizar</span></button><button data-tvista="libro" aria-pressed="${S.tvista === 'libro'}">Apuntes completos <span>los dos libros</span></button></div>
   <div class="buscar"><label for="q-ap">Buscar en todo el temario</label><input id="q-ap" type="search" placeholder="Por ejemplo: tasa, ITV, glorieta, casco…" autocomplete="off"></div>
   <div id="res-ap"></div>
@@ -219,7 +212,6 @@ function vTemario() {
       <h2 style="margin-top:6px">${esc(t.t)}</h2>
       ${!hayRes && S.tvista !== 'libro' ? '<p class="nota" style="margin-top:10px">Este tema no tiene resumen: aquí tienes los apuntes completos.</p>' : ''}
       ${libro ? cuerpoApuntes(t) : cuerpoEsencial(t)}
-      ${t.pr.length ? `<div class="practica">${t.pr.map((w, k) => { const l = w[0], x = webTema(w), n = D.preg[l].filter(r => r[0] === x.id).length; return `<button class="btn ${k ? 'sec' : ''}" data-pract="${l}:${D.temas[l].indexOf(x)}" ${n ? '' : 'disabled'}>Practicar ${l === 'B' ? 'del B' : 'del A1'}: ${esc(x.t)} (${n})</button>`; }).join('')}</div>` : ''}
       ${cajaAutoescuela(i)}
       <div class="qnav">
         <button class="btn sec" data-tu="${i - 1}" ${i === 0 ? 'disabled' : ''}>← Anterior</button>
@@ -254,99 +246,25 @@ function cuerpoApuntes(t) {
 }
 
 function vElegir() {
-  const l = S.lic, L = D.lic[l], ts = D.temas[l], h = S.hist.filter(x => x.lic === l).slice(-8).reverse();
+  const TA = D.tuauto;
+  const filas = TU.map((t, i) => { const ns = (TA.temas[i] || []).flatMap(x => x[1]); return ns.length ? `<tr><td>${i + 1}. ${esc(t.t)}</td><td class="r"><b>${ns.length > 1 ? 'Tests' : 'Test'} ${D.rangos(ns)}</b></td></tr>` : ''; }).join('');
   return `
-  <div class="cab"><div><h1>Tests ${l === 'B' ? 'del B' : 'del A1'}</h1><p>${D.preg[l].length} preguntas en el banco. El examen real tiene ${L.n} preguntas y puedes fallar como máximo ${L.max}.</p><div class="cab-acc">${selLic()}</div></div>${postes('Luz verde', 'R-2')}</div>
+  <div class="cab"><div><h1>Tests</h1><p>Los tests los haces en las webs de tu autoescuela. Pulsa el botón y se abren. En el Plan tienes qué test toca cada día.</p></div>${postes('Luz verde', 'R-2')}</div>
   <div class="modos">
-    <div class="panel modo"><span class="ico">${ico(ICO.reloj)}</span><h3>Simulacro de examen</h3><p>${L.n} preguntas al azar, ${L.min} minutos, sin ver la solución hasta el final. Aprobado con ${L.max} fallos o menos.</p><button class="btn" data-empezar="examen">Empezar simulacro</button></div>
-    <div class="panel modo"><span class="ico">${ico(ICO.capas)}</span><h3>Por temas</h3><p>Corrección al momento, con la explicación de cada respuesta.</p>
-      <label for="sel-tema" style="font-size:14px;color:var(--soft)">Tema</label>
-      <select id="sel-tema">${ts.map((t, k) => `<option value="${k}" ${k === S.tema[l] ? 'selected' : ''}>${k + 1}. ${esc(t.t)} (${D.preg[l].filter(r => r[0] === t.id).length})</option>`).join('')}<option value="all">Todos los temas mezclados</option></select>
-      <button class="btn" data-empezar="tema">Practicar</button></div>
-    <div class="panel modo"><span class="ico">${ico(ICO.repaso)}</span><h3>Mis fallos</h3><p>${nFallos(l) ? `Tienes ${nFallos(l)} preguntas por repasar. Cada una sale de la lista cuando la aciertas 2 veces.` : 'Aún no tienes fallos guardados en este permiso.'}</p><button class="btn" data-empezar="fallos" ${nFallos(l) ? '' : 'disabled'}>Repasar fallos</button>${nFallos(l) ? '<button class="enlace" data-irfallos>Ver la lista</button>' : ''}</div>
+    <div class="panel modo"><span class="ico">${ico(ICO.capas)}</span><h3>carnetcnae.com</h3><p>La principal. Sigue los temas del libro. Orden: tests de temas, luego «Evalúate» (meta: 0 o 1 fallos), luego «Prueba examinarte» y, de vez en cuando, el test de errores. También tiene un apartado de «Nuevas señales».</p><a class="btn" href="https://www.carnetcnae.com" target="_blank" rel="noopener">Abrir carnetcnae</a></div>
+    <div class="panel modo"><span class="ico">${ico(ICO.reloj)}</span><h3>TuAutoescuela</h3><p>En <b>Permiso B</b>: 60 tests por temas, 100 de examen, 50 intensivos y 3 de novedades. En <b>A1/A2</b>: 50 tests tipo examen para la moto. Además tiene el «Test últimos errores».</p><p class="peq">Cada test se puede hacer 5 veces como máximo: estudia el tema antes de hacerlo.</p><a class="btn" href="${TA.url}" target="_blank" rel="noopener">Abrir TuAutoescuela</a></div>
   </div>
-  <h2 style="margin-top:36px">Tests de tu autoescuela</h2>
-  <div class="modos">
-    <div class="panel modo"><span class="ico">${ico(ICO.capas)}</span><h3>carnetcnae.com</h3><p>La principal. Sigue los temas del libro. Orden: tests de temas, luego «Evalúate» (meta: 0 o 1 fallos), luego «Prueba examinarte» y, de vez en cuando, el test de errores.</p><a class="btn" href="https://www.carnetcnae.com" target="_blank" rel="noopener">Abrir carnetcnae</a></div>
-    <div class="panel modo"><span class="ico">${ico(ICO.reloj)}</span><h3>TuAutoescuela</h3><p>De apoyo. ${l === 'B' ? 'En Permiso B: 60 tests por temas, 100 de examen, 50 intensivos y 3 de novedades.' : 'En A1/A2: 50 tests tipo examen.'} Cada test se puede hacer 5 veces como máximo. En cada tema del Temario te digo cuáles tocan.</p><a class="btn" href="${D.tuauto.url}" target="_blank" rel="noopener">Abrir TuAutoescuela</a></div>
-  </div>
-  <h2 style="margin-top:36px">Últimos tests</h2>
-  ${h.length ? `<div class="scroll"><table class="hist"><thead><tr><th>Fecha</th><th>Tipo</th><th class="r">Aciertos</th><th>Resultado</th></tr></thead><tbody>${h.map(x => `<tr><td>${corta(x.f)}</td><td>${esc(x.modo)}</td><td class="r">${x.ok}/${x.n}</td><td>${x.modo === 'Simulacro' ? `<span class="tag ${x.n - x.ok > L.max ? 'no' : ''}">${x.n - x.ok > L.max ? 'Suspenso' : 'Aprobado'}</span>` : Math.round(x.ok / x.n * 100) + ' %'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="vacio">Cuando hagas un test, aparecerá aquí.</p>'}
-  ${listaFallos(l)}`;
+  <h2 style="margin-top:36px">TuAutoescuela: qué test es de cada tema</h2>
+  <p style="color:var(--soft);margin-top:6px">En <b>Permiso B → B por temas</b>. Para la moto (temas 15 a 17), los de <b>A1/A2</b>.</p>
+  <div class="scroll"><table class="hist"><thead><tr><th>Tema del temario</th><th class="r">Tests</th></tr></thead><tbody>${filas}</tbody></table></div>
+  <h2 style="margin-top:36px">Orden recomendado</h2>
+  <ol class="puntos" style="margin-top:12px">
+    <li><strong>Mientras estudias un tema:</strong> sus tests de B por temas en TuAutoescuela.</li>
+    <li><strong>En el repaso:</strong> los tests de carnetcnae y los de B Examen de TuAutoescuela.</li>
+    <li><strong>Los últimos días:</strong> «Evalúate» y «Prueba examinarte» de carnetcnae, los tests de errores y los A1/A2 que te queden.</li>
+  </ol>`;
 }
 
-function empezar(modo, temaSel) {
-  const l = S.lic, L = D.lic[l];
-  let lista;
-  if (modo === 'examen') lista = mezcla(ids(l)).slice(0, L.n);
-  else if (modo === 'fallos') lista = mezcla(Object.keys(S.fallos[l]));
-  else if (temaSel === 'all') lista = mezcla(ids(l)).slice(0, 15);
-  else { const t = D.temas[l][+temaSel]; S.tema[l] = +temaSel; lista = mezcla(ids(l, x => x.tema === t.id)); }
-  if (!lista.length) { T = null; if (location.hash !== '#test') location.hash = 'test'; else render(); return; }
-  T = { lic: l, modo, qs: lista, ord: lista.map(id => mezcla(q(id).ops.map((_, k) => k))), i: 0, r: [], fin: false, t0: Date.now(), lim: modo === 'examen' ? L.min * 60 : 0 };
-  save();
-  if (location.hash !== '#test') location.hash = 'test'; else render();
-}
-
-function vPregunta() {
-  const x = q(T.qs[T.i]), r = T.r[T.i], exam = T.modo === 'examen', visto = !exam && r !== undefined;
-  const ord = T.ord[T.i], letraOk = 'ABC'[ord.indexOf(x.ok)];
-  const ops = ord.map((k, pos) => {
-    let c = '';
-    if (visto) c = k === x.ok ? 'bien' : k === r ? 'mal' : '';
-    else if (r === k) c = 'sel';
-    return `<button class="op ${c}" data-op="${k}" ${visto ? 'disabled' : ''}><span class="l">${'ABC'[pos]}</span><span>${esc(x.ops[k])}</span></button>`;
-  }).join('');
-  const ult = T.i === T.qs.length - 1;
-  return `<div class="qwrap">
-    <div class="qbar"><span>${exam ? 'Simulacro' : T.modo === 'fallos' ? 'Repaso de fallos' : 'Práctica'} · ${T.lic} · Pregunta ${T.i + 1} de ${T.qs.length}</span>${exam ? '<span class="reloj" id="reloj"></span>' : ''}<button class="btn sec" data-salir>Salir</button></div>
-    <div class="prog"><i style="width:${(T.i + 1) / T.qs.length * 100}%"></i></div>
-    <div class="qcard">
-      <span class="tema">${esc(temaNom(x.lic, x.tema))}</span>
-      <h2>${esc(x.txt)}</h2>
-      <div class="ops">${ops}</div>
-      ${visto ? `<div class="exp ${r === x.ok ? '' : 'no'}"><b>${r === x.ok ? 'Correcto.' : 'Incorrecto: es la ' + letraOk + '.'}</b> ${esc(x.exp)}</div>` : ''}
-    </div>
-    <div class="qnav">
-      <button class="btn sec" data-mover="-1" ${T.i === 0 || !exam ? 'disabled' : ''}>← Anterior</button>
-      <button class="btn" data-mover="1" ${(exam || visto) ? '' : 'disabled'}>${ult ? (exam ? 'Corregir examen' : 'Ver resultado') : 'Siguiente →'}</button>
-    </div>
-    <p class="nota">Atajos: teclas 1, 2, 3 (o A, B, C) para responder y Enter para seguir.</p>
-  </div>`;
-}
-
-function terminar() {
-  clearInterval(tick); tick = null;
-  const l = T.lic;
-  let ok = 0;
-  T.qs.forEach((id, i) => {
-    const x = q(id), bien = T.r[i] === x.ok;
-    if (bien) { ok++; if (S.fallos[l][id]) { S.fallos[l][id]--; if (S.fallos[l][id] <= 0) delete S.fallos[l][id]; } }
-    else S.fallos[l][id] = 2;
-  });
-  T.fin = true; T.ok = ok;
-  S.hist.push({ lic: l, modo: T.modo === 'examen' ? 'Simulacro' : T.modo === 'fallos' ? 'Fallos' : 'Práctica', ok, n: T.qs.length, f: hoy() });
-  S.hist = S.hist.slice(-200);
-  save();
-}
-
-function vResultado() {
-  const L = D.lic[T.lic], mal = T.qs.length - T.ok, exam = T.modo === 'examen', apto = mal <= L.max;
-  const err = T.qs.map((id, i) => ({ x: q(id), r: T.r[i] })).filter(o => o.r !== o.x.ok);
-  return `<div class="qwrap">
-    <div class="res ${exam && !apto ? 'no' : ''}"><b>${T.ok}/${T.qs.length}</b>${exam ? (apto ? `Aprobado: ${mal} ${mal === 1 ? 'fallo' : 'fallos'} (máximo ${L.max})` : `Suspenso: ${mal} fallos (máximo ${L.max})`) : `${Math.round(T.ok / T.qs.length * 100)} % de aciertos`}</div>
-    <div class="qnav"><button class="btn sec" data-salir>Volver a tests</button><button class="btn" data-repetir>Otro igual</button></div>
-    ${err.length ? `<h2 style="margin-top:28px">Repasa estas ${err.length}</h2><div class="lista">${err.map(o => `<div class="item"><b>${esc(o.x.txt)}</b><p class="tu">${o.r === undefined ? 'Sin responder' : 'Tú: ' + esc(o.x.ops[o.r])}</p><p class="ok">Correcta: ${esc(o.x.ops[o.x.ok])}</p><p>${esc(o.x.exp)}</p></div>`).join('')}</div><p class="nota">Las falladas se han guardado en Tests, en «Tus fallos».</p>` : '<p class="vacio" style="margin-top:22px">Sin fallos. ¡Perfecto!</p>'}
-  </div>`;
-}
-
-function listaFallos(l) {
-  const ks = Object.keys(S.fallos[l]);
-  return `<section class="fallos" id="tus-fallos">
-    <div class="fcab"><div><h2>Tus fallos del ${l} <span class="n">${ks.length}</span></h2><p>Cada pregunta fallada se queda aquí hasta que la aciertes 2 veces seguidas en el repaso.</p></div>${ks.length ? '<button class="btn" data-empezar="fallos">Repasar ahora</button>' : ''}</div>
-    ${ks.length ? `<div class="lista">${ks.map(id => { const x = q(id); return `<div class="item"><span class="tema" style="color:var(--soft);font-size:14px">${esc(temaNom(l, x.tema))}</span><br><b>${esc(x.txt)}</b><p class="ok">${esc(x.ops[x.ok])}</p><p>${esc(x.exp)}</p></div>`; }).join('')}</div>` : '<p class="vacio">No tienes fallos guardados en este permiso. Haz un test y, si fallas alguna, aparecerá aquí.</p>'}
-  </section>`;
-}
 const SN = window.SEN || { cats: [], list: [] };
 let Q = null;            // «ponte a prueba» de señales
 const sv = k => (SN.list.find(x => x.k === k || x.n === k) || { svg: '' }).svg;
@@ -408,51 +326,27 @@ function resultados(b) {
 }
 
 /* ---------- render y eventos ---------- */
-const vistas = { plan: vPlan, temario: vTemario, test: () => T ? (T.fin ? vResultado() : vPregunta()) : vElegir(), senales: vSenales };
+const vistas = { plan: vPlan, temario: vTemario, test: vElegir, senales: vSenales };
 let vistaAnt = '';
 function render() {
   let v = location.hash.slice(1);
   if (v === 'apuntes') { S.tvista = 'libro'; v = 'temario'; history.replaceState(null, '', '#temario'); }
   if (v === 'fallos' || v === 'tus-fallos') { v = 'test'; history.replaceState(null, '', '#test'); }
   if (!vistas[v]) v = 'plan';
-  if (T && T.lic !== S.lic && !T.fin && v === 'test') S.lic = T.lic;
   document.documentElement.dataset.lic = v === 'test' ? S.lic : 'B';
   document.querySelectorAll('nav.tabs a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + v ? 'page' : 'false'));
   document.querySelectorAll('.lic button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lic === S.lic));
-  const nf = nFallos('B') + nFallos('A1'); $('#nfallos').textContent = nf || ''; $('#nfallos').style.display = nf ? '' : 'none';
+  $('#nfallos').style.display = 'none';
   $('#main').innerHTML = vistas[v]();
   if (v !== vistaAnt) { const m = $('#main'); m.classList.remove('entra'); void m.offsetWidth; m.classList.add('entra'); vistaAnt = v; }
-  if (v === 'test' && T && !T.fin && T.modo === 'examen') reloj();
   const cur = document.querySelector('.indice [aria-current=true]');
   if (cur && cur.parentElement.scrollWidth > cur.parentElement.clientWidth) cur.parentElement.scrollLeft = cur.offsetLeft - cur.parentElement.offsetLeft - 16;
 }
-function reloj() {
-  const pinta = () => {
-    const el = $('#reloj'); if (!T || T.fin) return;
-    const r = T.lim - Math.floor((Date.now() - T.t0) / 1000);
-    if (r <= 0) { terminar(); render(); return; }
-    if (el) el.textContent = '⏱ ' + Math.floor(r / 60) + ':' + String(r % 60).padStart(2, '0');
-  };
-  clearInterval(tick); tick = setInterval(pinta, 1000); pinta();
-}
-function responder(k) {
-  if (!T || T.fin) return;
-  const exam = T.modo === 'examen';
-  if (!exam && T.r[T.i] !== undefined) return;
-  T.r[T.i] = k; render();
-}
-function mover(d) {
-  if (!T) return;
-  if (T.i === T.qs.length - 1 && d > 0) { terminar(); render(); window.scrollTo(0, 0); return; }
-  T.i = Math.max(0, Math.min(T.qs.length - 1, T.i + d)); render(); window.scrollTo(0, 0);
-}
-
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const ds = b.dataset;
   if (b.id === 'cuenta-btn') { botonCuenta(); return; }
   if (b.id === 'modo-btn') { S.modo = oscuro() ? 'light' : 'dark'; save(); pintaModo(); return; }
-  if (ds.lic) { if (T && !T.fin && ds.lic !== T.lic) T = null; S.lic = ds.lic; save(); render(); return; }
   if (ds.ver !== undefined && !b.disabled) {
     diaSel = Math.min(N, Math.max(1, +ds.ver)); render();
     const m = $('#mision'); if (m) m.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
@@ -460,7 +354,6 @@ document.addEventListener('click', e => {
   }
   if (ds.tick) { const [d] = ds.tick.split(':').map(Number); S.mi[ds.tick] = !S.mi[ds.tick]; S.dh[d] = diaCompleto(d); save(); render(); return; }
   if (ds.diatodo) { const d = +ds.diatodo, val = !diaCompleto(d); D.plan[d - 1].tareas.forEach((_, i) => { S.mi[d + ':' + i] = val; }); S.dh[d] = val; save(); render(); return; }
-  if ('irfallos' in ds) { $('#tus-fallos').scrollIntoView({ behavior: 'smooth' }); return; }
   if (ds.tvista) { S.tvista = ds.tvista; save(); render(); return; }
   if (ds.tarea) {
     const [d, i] = ds.tarea.split(':').map(Number), t = D.plan[d - 1].tareas[i];
@@ -471,17 +364,9 @@ document.addEventListener('click', e => {
     if (t.vista) S.tvista = t.vista;
     const go = t.go;
     save();
-    if (t.go === 'test' && t.modo) { T = null; empezar(t.modo, t.tema); return; }
-    T = null; location.hash = go; render(); return;
+    location.hash = go; render(); return;
   }
   if (ds.tu !== undefined && !b.disabled) { S.tu = +ds.tu; if ('verLibro' in ds) S.tvista = 'libro'; save(); if (location.hash !== '#temario') location.hash = 'temario'; else render(); const z = $('#temas-ap'); if (z) z.scrollIntoView(); return; }
-  if (ds.pract) { const [l, k] = ds.pract.split(':'); S.lic = l; T = null; empezar('tema', +k); return; }
-  if (ds.tema !== undefined && !b.disabled) { S.tema[S.lic] = +ds.tema; save(); render(); window.scrollTo(0, 0); return; }
-  if (ds.empezar) { const sel = $('#sel-tema'); empezar(ds.empezar, ds.t !== undefined ? ds.t : sel ? sel.value : S.tema[S.lic]); return; }
-  if (ds.op !== undefined) { responder(+ds.op); return; }
-  if (ds.mover) { mover(+ds.mover); return; }
-  if ('salir' in ds) { clearInterval(tick); T = null; render(); return; }
-  if ('repetir' in ds) { const m = T.modo, t = S.tema[S.lic]; T = null; empezar(m, m === 'tema' ? t : undefined); return; }
   if (ds.senal !== undefined && S.ocultar) { b.classList.toggle('oculta'); return; }
   if (ds.scat) { S.scat = ds.scat; save(); render(); return; }
   if ('sqempezar' in ds) { Q = { ok: 0, n: 0 }; nuevaQ(); render(); window.scrollTo(0, 0); return; }
@@ -508,10 +393,6 @@ document.addEventListener('keydown', e => {
     if (k !== undefined && Q.cur.r === null) { Q.cur.r = k; Q.n++; if (Q.cur.ops[k].n === Q.cur.x.n) Q.ok++; render(); return; }
     if (e.key === 'Enter' && Q.cur.r !== null) { e.preventDefault(); nuevaQ(); render(); return; }
   }
-  if (!T || T.fin || location.hash !== '#test' || /input|select|textarea/i.test(e.target.tagName)) return;
-  const k = { '1': 0, '2': 1, '3': 2, a: 0, b: 1, c: 2 }[e.key.toLowerCase()];
-  if (k !== undefined && k < T.ord[T.i].length) { responder(T.ord[T.i][k]); return; }
-  if (e.key === 'Enter') { if (T.modo === 'examen' || T.r[T.i] !== undefined) { e.preventDefault(); mover(1); } }
 });
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
 render();

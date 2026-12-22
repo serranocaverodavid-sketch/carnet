@@ -800,20 +800,14 @@ window.DATOS.rangos = function (ns) {
 };
 
 // Plan de estudio con el temario único: 21 dic - 11 ene (examen el 12 de enero)
-// 10 días para estudiar todo el temario, 9 de repaso con los tests del B y de la autoescuela y 3 de tests completos
+// Solo temario, señales y tests de la autoescuela (carnetcnae y TuAutoescuela): el usuario no quiere los tests de la web
+// 10 días para estudiar todo el temario, 9 de repaso del B y 3 de tests completos
 (function () {
-  const T = window.DATOS.temas, TU = window.TEMARIO || [];
-  const tB = id => T.B.findIndex(t => t.id === id), tA = id => T.A1.findIndex(t => t.id === id);
+  const TU = window.TEMARIO || [];
   const CN = 'https://www.carnetcnae.com';
   const est = n => ({ txt: 'Estudia el tema ' + n + ' del temario: ' + TU[n - 1].t, go: 'temario', u: n - 1, vista: 'libro' });
   const ese = n => ({ txt: 'Repasa lo esencial del tema ' + n + ': ' + TU[n - 1].t, go: 'temario', u: n - 1, vista: 'resumen' });
-  const praB = id => ({ txt: 'Practica las preguntas del B: ' + T.B[tB(id)].t, go: 'test', lic: 'B', modo: 'tema', tema: tB(id) });
-  const praA = id => ({ txt: 'Practica las preguntas del A1: ' + T.A1[tA(id)].t, go: 'test', lic: 'A1', modo: 'tema', tema: tA(id) });
-  // estudiar un tema: leer los apuntes y practicar sus preguntas (cada banco por su lado)
-  const tema = n => [est(n), ...TU[n - 1].pr.map(([l, id]) => l === 'B' ? praB(id) : praA(id))];
   const cn = n => ({ txt: 'En carnetcnae.com, haz el test ' + n, url: CN, go: 'test' });
-  const sim = l => ({ txt: 'Simulacro de examen del ' + l, go: 'test', lic: l, modo: 'examen' });
-  const fal = l => ({ txt: 'Repasa tus fallos del ' + l, go: 'test', lic: l, modo: 'fallos' });
   const sen = { txt: 'Repasa las señales (con «Ocultar nombres»)', go: 'senales' };
   const evalua = { txt: 'En carnetcnae.com, haz un «Evalúate» (meta: 0 o 1 fallos)', url: CN, go: 'test' };
   const examinate = { txt: 'En carnetcnae.com, haz un «Prueba examinarte»', url: CN, go: 'test' };
@@ -821,9 +815,13 @@ window.DATOS.rangos = function (ns) {
   const TA = window.DATOS.tuauto;
   const ta = txt => ({ txt: 'En TuAutoescuela, ' + txt, url: TA.url, go: 'test' });
   const taU = (...us) => { const ns = us.flatMap(u => TA.temas[u - 1].flatMap(x => x[1])); return ta('Permiso B → B por temas: ' + (ns.length > 1 ? 'tests ' : 'test ') + window.DATOS.rangos(ns)); };
+  const bex = (a, b) => ta('Permiso B → B Examen: tests ' + a + ' a ' + b);
+  const moto = (a, b) => ta('A1/A2: tests ' + a + ' a ' + b);
+  // estudiar un tema: leer los apuntes y hacer sus tests de TuAutoescuela
+  const tema = n => TA.temas[n - 1].length ? [est(n), taU(n)] : [est(n)];
   const dia = (t, ...ts) => ({ t, tareas: ts.flat() });
   window.DATOS.plan = [
-    // ---- 10 días: todo el temario (los dos libros juntos) ----
+    // ---- 10 días: todo el temario y los tests por temas de TuAutoescuela ----
     dia('Estudio · conceptos, permisos y papeles', tema(1), tema(2)),                     // lun 21 dic
     dia('Estudio · señales', tema(3), sen),                                               // mar 22
     dia('Estudio · la vía y la velocidad', tema(4), tema(5)),                             // mié 23
@@ -832,21 +830,21 @@ window.DATOS.rangos = function (ns) {
     dia('Estudio · maniobras y seguridad', tema(7), tema(10)),                            // sáb 26
     dia('Estudio · alcohol, pasajeros y carga', tema(9), tema(11)),                       // dom 27
     dia('Estudio · conducción segura y mantenimiento', tema(12), tema(14)),               // lun 28
-    dia('Estudio · accidentes y la moto', tema(13), tema(15)),                            // mar 29
-    dia('Estudio · equipamiento, técnicas y simulacro de moto', tema(16), tema(17), sim('A1'), ta('A1/A2: tests 1 y 2')), // mié 30
-    // ---- 9 días de repaso del B: lo esencial, sus preguntas y los tests de la autoescuela ----
-    dia('Repaso B · permisos y papeles (Nochevieja)', ese(2), praB('perm'), cn(1), taU(2)),       // jue 31
-    dia('Repaso B · señales (Año Nuevo)', ese(3), praB('sen'), cn(2), taU(3)),                    // vie 1 ene
-    dia('Repaso B · la vía y autopistas', ese(4), praB('aut'), cn('3 y el 4'), taU(1, 4)),           // sáb 2
-    dia('Repaso B · velocidad y luces', ese(5), ese(6), praB('vel'), praB('luz'), cn(5), cn(6), taU(5, 6)), // dom 3
-    dia('Repaso B · maniobras y estacionamiento', ese(7), praB('man'), praB('par'), cn(7), taU(7)),     // lun 4
-    dia('Repaso B · prioridad y alcohol', ese(8), ese(9), praB('prio'), praB('alc'), cn(8), cn(9), taU(8, 9)), // mar 5
-    dia('Repaso B · seguridad (Reyes)', ese(10), praB('pas'), cn('10 y el 11'), taU(10, 11)),          // mié 6
-    dia('Repaso B · accidentes y simulacro', ese(13), praB('acc'), praB('veh'), cn(12), taU(12, 13, 14), sim('B')), // jue 7
-    dia('Repaso de moto y fallos', ese(15), ese(16), ese(17), taU(15, 16), ta('A1/A2: tests 3 a 6'), fal('A1'), fal('B')),       // vie 8
+    dia('Estudio · accidentes y la moto', tema(13), tema(15), moto(1, 2)),                // mar 29
+    dia('Estudio · equipamiento y técnicas de moto', tema(16), tema(17), moto(3, 6)),     // mié 30
+    // ---- 9 días de repaso del B: lo esencial, carnetcnae y B Examen de TuAutoescuela ----
+    dia('Repaso B · permisos y papeles (Nochevieja)', ese(2), cn(1), bex(1, 2)),          // jue 31
+    dia('Repaso B · señales (Año Nuevo)', ese(3), sen, cn(2), bex(3, 4)),                 // vie 1 ene
+    dia('Repaso B · la vía y autopistas', ese(4), cn('3 y el 4'), bex(5, 6)),             // sáb 2
+    dia('Repaso B · velocidad y luces', ese(5), ese(6), cn(5), cn(6), bex(7, 8)),         // dom 3
+    dia('Repaso B · maniobras y estacionamiento', ese(7), cn(7), bex(9, 10)),             // lun 4
+    dia('Repaso B · prioridad y alcohol', ese(8), ese(9), cn(8), cn(9), bex(11, 12)),     // mar 5
+    dia('Repaso B · seguridad (Reyes)', ese(10), cn('10 y el 11'), bex(13, 14)),          // mié 6
+    dia('Repaso B · accidentes', ese(13), cn(12), bex(15, 16), errores),                  // jue 7
+    dia('Repaso de moto y errores', ese(15), ese(16), ese(17), moto(7, 10), ta('haz el «Test últimos errores»')), // vie 8
     // ---- 3 días de tests completos y últimas pinceladas ----
-    dia('Tests completos · 1', sim('B'), sim('A1'), fal('B'), fal('A1'), evalua, ta('Permiso B → B Examen: tests 1 y 2'), ta('A1/A2: tests 7 y 8')),         // sáb 9
-    dia('Tests completos · 2', sim('B'), sim('A1'), examinate, errores, ta('Permiso B → B Examen: tests 3 y 4'), ta('A1/A2: tests 9 y 10')),          // dom 10
-    dia('Últimas pinceladas y a dormir pronto', fal('B'), fal('A1'), sen, ese(2), ese(5), ta('Permiso B → B Novedades 1 octubre: tests 1 a 3')) // lun 11
+    dia('Tests completos · 1', evalua, bex(17, 20), moto(11, 14)),                        // sáb 9
+    dia('Tests completos · 2', examinate, errores, bex(21, 24), moto(15, 18)),            // dom 10
+    dia('Últimas pinceladas y a dormir pronto', sen, ese(2), ese(5), ta('Permiso B → B Novedades 1 octubre: tests 1 a 3'), moto(19, 20)) // lun 11
   ];
 })();
