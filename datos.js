@@ -805,7 +805,7 @@ window.DATOS.rangos = function (ns) {
 (function () {
   const TU = window.TEMARIO || [];
   const CN = 'https://www.carnetcnae.com';
-  const est = n => ({ txt: 'Estudia el tema ' + n + ' del temario: ' + TU[n - 1].t, go: 'temario', u: n - 1, vista: 'libro' });
+  const est = n => ({ txt: 'Estudia el tema ' + n + ' del temario: ' + TU[n - 1].t, go: 'temario', u: n - 1, vista: 'dibujos' });
   const ese = n => ({ txt: 'Repasa lo esencial del tema ' + n + ': ' + TU[n - 1].t, go: 'temario', u: n - 1, vista: 'resumen' });
   const cn = n => ({ txt: 'En carnetcnae.com, haz el test ' + n, url: CN, go: 'test' });
   const sen = { txt: 'Repasa las señales (con «Ocultar nombres»)', go: 'senales' };

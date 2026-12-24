@@ -28,7 +28,9 @@ function normaliza() {
   S.ocultar = !!S.ocultar;
   S.tu = S.tu || 0;
   S.scat = S.scat || 'todas';
-  S.tvista = S.tvista || 'resumen';
+  S.vis = S.vis || {};   // fichas con dibujos ya vistas: 'tema:ficha'
+  if (!S.vd) { S.vd = 1; S.tvista = 'dibujos'; }
+  S.tvista = S.tvista || 'dibujos';
   S.mi = S.mi || {};
 }
 normaliza();
@@ -63,6 +65,7 @@ function fusiona(l, r) {
   o.pv = nv.pv; o.ini = nv.ini; o.fex = nv.fex;
   o.dh = igual ? unir(l.dh, r.dh) : { ...(nv.dh || {}) };
   o.mi = igual ? unir(l.mi, r.mi) : { ...(nv.mi || {}) };
+  o.vis = unir(l.vis, r.vis);
   const vistos = new Set((r.hist || []).map(h => JSON.stringify(h)));
   o.hist = [...(r.hist || []), ...(l.hist || []).filter(h => !vistos.has(JSON.stringify(h)))];
   o.fallos = { B: { ...(l.fallos || {}).B, ...(r.fallos || {}).B }, A1: { ...(l.fallos || {}).A1, ...(r.fallos || {}).A1 } };
@@ -198,29 +201,50 @@ const tuSel = () => Math.max(0, Math.min(+S.tu || 0, TU.length - 1));
 const webTema = ([l, id]) => D.temas[l].find(x => x.id === id);
 function vTemario() {
   if (!TU.length) return '<p class="vacio">No se ha cargado el temario.</p>';
-  const i = tuSel(), t = TU[i], hayRes = t.res.length > 0, libro = S.tvista === 'libro' || !hayRes;
+  const i = tuSel(), t = TU[i], hayRes = t.res.length > 0, dib = S.tvista === 'dibujos' && FI(i).length > 0, libro = !dib && (S.tvista === 'libro' || !hayRes);
   const grupo = (x, k) => k === 0 ? '<span class="grp">Para los dos exámenes</span>' : x.g === 'moto' && TU[k - 1].g !== 'moto' ? '<span class="grp">Solo moto (A1)</span>' : '';
   return `
-  <div class="cab"><div><h1>Temario</h1><p>Lo que entra en tus dos exámenes, el común (B) y el de moto (A1), en un solo temario y sin repetir lo que traen los dos libros. Los tests de cada tema los haces en TuAutoescuela: te digo cuáles abajo.</p></div>${postes('S-3', 'R-405')}</div>
-  <div class="chips" role="group" aria-label="Qué quieres ver"><button data-tvista="resumen" aria-pressed="${S.tvista !== 'libro'}">Lo esencial <span>para memorizar</span></button><button data-tvista="libro" aria-pressed="${S.tvista === 'libro'}">Apuntes completos <span>los dos libros</span></button></div>
-  <div class="buscar"><label for="q-ap">Buscar en todo el temario</label><input id="q-ap" type="search" placeholder="Por ejemplo: tasa, ITV, glorieta, casco…" autocomplete="off"></div>
+  <div class="cab"><div><h1>Temario</h1><p>Lo que entra en tus dos exámenes, el común (B) y el de moto (A1), en un solo temario. Empieza por «Con dibujos»: una idea en pantalla, su dibujo y un truco para acordarte. Los tests de cada tema los haces en TuAutoescuela: te digo cuáles abajo.</p></div>${postes('S-3', 'R-405')}</div>
+  <div class="chips" role="group" aria-label="Qué quieres ver"><button data-tvista="dibujos" aria-pressed="${dib}">Con dibujos <span>una idea cada vez</span></button><button data-tvista="resumen" aria-pressed="${!dib && S.tvista !== 'libro'}">Lo esencial <span>para memorizar</span></button><button data-tvista="libro" aria-pressed="${S.tvista === 'libro'}">Apuntes completos <span>los dos libros</span></button></div>
+  <div class="buscar" ${dib ? 'hidden' : ''}><label for="q-ap">Buscar en todo el temario</label><input id="q-ap" type="search" placeholder="Por ejemplo: tasa, ITV, glorieta, casco…" autocomplete="off"></div>
   <div id="res-ap"></div>
   <div class="temario" id="temas-ap">
-    <nav class="indice" aria-label="Temas">${TU.map((x, k) => grupo(x, k) + `<button data-tu="${k}" aria-current="${k === i}"><b>${k + 1}</b><span>${esc(x.t)}</span></button>`).join('')}</nav>
+    <nav class="indice" aria-label="Temas">${TU.map((x, k) => { const n = FI(k).length, h = vistas1(k); return grupo(x, k) + `<button data-tu="${k}" aria-current="${k === i}" class="${n && h === n ? 'hecho' : ''}"><b>${n && h === n ? '✓' : k + 1}</b><span>${esc(x.t)}${h && h < n ? `<em>${h}/${n}</em>` : ''}</span></button>`; }).join('')}</nav>
     <article>
       <span class="tema" style="color:var(--soft);font-weight:600">Tema ${i + 1} de ${TU.length} · ${t.g === 'moto' ? 'solo moto (A1)' : 'para los dos exámenes'}</span>
       <h2 style="margin-top:6px">${esc(t.t)}</h2>
-      ${!hayRes && S.tvista !== 'libro' ? '<p class="nota" style="margin-top:10px">Este tema no tiene resumen: aquí tienes los apuntes completos.</p>' : ''}
-      ${libro ? cuerpoApuntes(t) : cuerpoEsencial(t)}
-      ${cajaAutoescuela(i)}
+      ${!hayRes && !dib && S.tvista !== 'libro' ? '<p class="nota" style="margin-top:10px">Este tema no tiene resumen: aquí tienes los apuntes completos.</p>' : ''}
+      ${dib ? cuerpoDibujos(i) : (libro ? cuerpoApuntes(t) : cuerpoEsencial(t)) + cajaAutoescuela(i)}
+      ${dib ? '' : `
       <div class="qnav">
         <button class="btn sec" data-tu="${i - 1}" ${i === 0 ? 'disabled' : ''}>← Anterior</button>
         <button class="btn sec" data-tu="${i + 1}" ${i === TU.length - 1 ? 'disabled' : ''}>Siguiente →</button>
-      </div>
-      <p class="nota">${libro ? 'Apuntes de tus dos libros, el «Manual abreviado Permiso B» y el «Manual CAR Permiso A1, A2 y A», juntos y sin lo repetido. Algún trozo de página no se veía en los vídeos; si echas algo en falta, búscalo en el libro.' : 'Resumen para memorizar. Si quieres la teoría completa, abre <button class="enlace" data-tvista="libro">Apuntes completos</button>.'}</p>
+      </div>`}
+      <p class="nota">${dib ? 'Los dibujos son sencillos y no están a escala. Aquí está lo más importante de cada tema; los detalles sueltos están en <button class="enlace" data-tvista="libro">Apuntes completos</button>.' : libro ? 'Apuntes de tus dos libros, el «Manual abreviado Permiso B» y el «Manual CAR Permiso A1, A2 y A», juntos y sin lo repetido. Algún trozo de página no se veía en los vídeos; si echas algo en falta, búscalo en el libro.' : 'Resumen para memorizar. Si quieres la teoría completa, abre <button class="enlace" data-tvista="libro">Apuntes completos</button>.'}</p>
     </article>
   </div>`;
 }
+/* fichas con dibujos: una idea en pantalla, con progreso guardado */
+const FI = k => (window.VISUAL || [])[k] || [];
+const vistas1 = k => FI(k).filter((_, n) => S.vis[k + ':' + n]).length;
+let fic = null, ficTema = -1, ficTodas = false;   // ficha abierta (n = fichas.length es el resumen final)
+const fichaHtml = f => `<div class="ficha"><h3>${f.t}</h3><div>${f.g}</div><p class="fx">${f.x}</p>${f.k ? `<p class="truco"><b>Para acordarte</b>${f.k}</p>` : ''}</div>`;
+function cuerpoDibujos(i) {
+  const fs = FI(i), n = fs.length;
+  if (ficTema !== i) { ficTema = i; fic = fs.findIndex((_, k) => !S.vis[i + ':' + k]); if (fic < 0) fic = 0; }
+  const fin = fic >= n, faltan = n - vistas1(i);
+  const barra = `<div class="fbar"><span>${ficTodas ? n + ' fichas' : fin ? 'Tema terminado' : `Ficha ${fic + 1} de ${n}`}${!fin && faltan ? ` · te quedan unos ${Math.max(1, Math.round(faltan * .6))} min` : ''}</span><button class="enlace" data-ftodas>${ficTodas ? 'Ver de una en una' : 'Ver todas seguidas'}</button></div>`;
+  if (ficTodas) return barra + fs.map(fichaHtml).join('') + cajaAutoescuela(i);
+  const seg = `<div class="fseg">${fs.map((f, k) => `<button data-fic="${k}" class="${S.vis[i + ':' + k] ? 'ok' : ''}" aria-current="${k === fic}" aria-label="Ficha ${k + 1}: ${esc(f.t)}"></button>`).join('')}</div>`;
+  if (fin) return barra + seg + `<div class="ficha"><h3>Lo que te llevas de este tema</h3><ul class="trucos">${fs.filter(f => f.k).map(f => `<li><span>${f.t}</span><b>${f.k}</b></li>`).join('')}</ul></div>
+      <div class="fnav"><button class="btn sec" data-fic="0">Repetir</button><button class="btn" data-tu="${i + 1}" ${i === TU.length - 1 ? 'disabled' : ''}>Siguiente tema →</button></div>${cajaAutoescuela(i)}`;
+  return barra + seg + fichaHtml(fs[fic]) + `<div class="fnav"><button class="btn sec" data-fic="${fic - 1}" ${fic ? '' : 'disabled'}>← Atrás</button><button class="btn" data-fsig>${fic === n - 1 ? 'Lo tengo, terminar ✓' : 'Lo tengo, siguiente →'}</button></div>`;
+}
+function irFicha(k) {
+  fic = Math.max(0, Math.min(FI(tuSel()).length, k)); render();
+  const a = document.querySelector('.fbar'); if (a) window.scrollTo(0, a.getBoundingClientRect().top + scrollY - document.querySelector('.top').offsetHeight - 14);
+}
+const sigFicha = () => { const i = tuSel(); if (fic < FI(i).length) { S.vis[i + ':' + fic] = true; save(); irFicha(fic + 1); } };
 function cajaAutoescuela(i) {
   const TA = D.tuauto; if (!TA) return '';
   const xs = TA.temas[i] || [], moto = TU[i].g === 'moto';
@@ -340,6 +364,7 @@ function render() {
   $('#nfallos').style.display = 'none';
   $('#main').innerHTML = vistas[v]();
   if (v !== vistaAnt) { const m = $('#main'); m.classList.remove('entra'); void m.offsetWidth; m.classList.add('entra'); vistaAnt = v; }
+  else $('#main').classList.remove('entra');   // sin parpadeo al pasar de ficha
   const cur = document.querySelector('.indice [aria-current=true]');
   if (cur && cur.parentElement.scrollWidth > cur.parentElement.clientWidth) cur.parentElement.scrollLeft = cur.offsetLeft - cur.parentElement.offsetLeft - 16;
 }
@@ -355,6 +380,9 @@ document.addEventListener('click', e => {
   }
   if (ds.tick) { const [d] = ds.tick.split(':').map(Number); S.mi[ds.tick] = !S.mi[ds.tick]; S.dh[d] = diaCompleto(d); save(); render(); return; }
   if (ds.diatodo) { const d = +ds.diatodo, val = !diaCompleto(d); D.plan[d - 1].tareas.forEach((_, i) => { S.mi[d + ':' + i] = val; }); S.dh[d] = val; save(); render(); return; }
+  if ('fsig' in ds) { sigFicha(); return; }
+  if ('ftodas' in ds) { ficTodas = !ficTodas; irFicha(fic); return; }
+  if (ds.fic !== undefined && !b.disabled) { irFicha(+ds.fic); return; }
   if (ds.tvista) { S.tvista = ds.tvista; save(); render(); return; }
   if (ds.tarea) {
     const [d, i] = ds.tarea.split(':').map(Number), t = D.plan[d - 1].tareas[i];
@@ -389,6 +417,10 @@ document.addEventListener('change', e => {
   if (t.id === 'ocultar') { S.ocultar = t.checked; save(); render(); }
 });
 document.addEventListener('keydown', e => {
+  if (location.hash === '#temario' && S.tvista === 'dibujos' && !ficTodas && !/input/i.test(e.target.tagName)) {
+    if (e.key === 'ArrowRight') { sigFicha(); return; }
+    if (e.key === 'ArrowLeft') { irFicha(fic - 1); return; }
+  }
   if (Q && location.hash === '#senales' && !/input/i.test(e.target.tagName)) {
     const k = { '1': 0, '2': 1, '3': 2, a: 0, b: 1, c: 2 }[e.key.toLowerCase()];
     if (k !== undefined && Q.cur.r === null) { Q.cur.r = k; Q.n++; if (Q.cur.ops[k].n === Q.cur.x.n) Q.ok++; render(); return; }

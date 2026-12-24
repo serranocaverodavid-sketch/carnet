@@ -377,5 +377,5 @@ L.unshift(
   ['nuevas', 'S-991c', 'Control de semáforo en rojo', 'Hay una cámara que multa a quien pasa con el semáforo en rojo (S-991d: control de STOP).', 'panelP', 'fotoRojo']
 );
 
-window.SEN = { cats, list: L.map(([c, k, n, d, f, g, m]) => ({ c, k, n, d, svg: dibuja(f, g, m) })) };
+window.SEN = { cats, P, list: L.map(([c, k, n, d, f, g, m]) => ({ c, k, n, d, svg: dibuja(f, g, m) })) };
 }
